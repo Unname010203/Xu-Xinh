@@ -185,7 +185,7 @@ export default function LessonsPage() {
     <section
       id="lesson-list"
       aria-label="Bài học"
-      className="gap-gutter-lg mx-auto flex max-w-5xl flex-col"
+      className="gap-gutter-lg mx-auto flex max-w-[1440px] flex-col"
     >
       <header className="gap-gutter-md flex flex-wrap items-end justify-between">
         <div className="gap-gutter-xs flex flex-col">

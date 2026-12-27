@@ -105,7 +105,7 @@ export function LessonDetail({
   return (
     <section
       aria-labelledby="lesson-detail-title"
-      className="gap-gutter-md sm:gap-gutter-lg mx-auto flex w-full max-w-3xl min-w-0 flex-col"
+      className="gap-gutter-md sm:gap-gutter-lg mx-auto flex w-full max-w-5xl min-w-0 flex-col"
     >
       <Button
         variant="secondary"
