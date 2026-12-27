@@ -120,7 +120,7 @@ export default function TasteSurveyPage() {
 
   if (loading) {
     return (
-      <main className="px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section gap-gutter-md mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center">
+      <main className="px-gutter-md sm:px-gutter-lg py-gutter-lg gap-gutter-md mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center">
         <span role="status" className="sr-only">
           Đang tải...
         </span>
@@ -131,9 +131,9 @@ export default function TasteSurveyPage() {
   }
 
   return (
-    <main className="px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section mx-auto min-h-screen w-full max-w-2xl">
+    <main className="px-gutter-md sm:px-gutter-lg py-gutter-lg mx-auto min-h-screen w-full max-w-4xl">
       <header className="flex justify-center">
-        <LogoHorizontal className="mb-gutter-lg w-44 sm:w-52" />
+        <LogoHorizontal className="mb-gutter-md w-44 sm:w-52" />
       </header>
 
       {choosingTaste && (

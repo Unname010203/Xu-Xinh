@@ -22,7 +22,7 @@ export function TasteResultView({
   onRedo,
 }: TasteResultViewProps) {
   return (
-    <section className="border-outline-variant bg-surface-container-lowest mt-section gap-gutter-lg p-gutter-lg sm:p-gutter-xl animate-fade-in flex flex-col rounded-2xl border shadow-elevation-2">
+    <section className="border-outline-variant bg-surface-container-lowest gap-gutter-lg p-gutter-lg sm:p-gutter-xl animate-fade-in shadow-elevation-2 flex flex-col rounded-2xl border">
       <div className="gap-gutter-xs flex flex-col items-center text-center">
         <Label size="md">Khẩu vị chi tiêu của bạn</Label>
         <Display as="h2">{result.label}</Display>
@@ -64,7 +64,7 @@ export function TasteResultView({
       )}
 
       <dl className="gap-gutter-md grid sm:grid-cols-3">
-        <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md flex flex-col rounded-2xl border shadow-elevation-2">
+        <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border">
           <dt className="text-label-md text-on-surface-variant font-medium">
             Gợi ý tiết kiệm
           </dt>
@@ -72,7 +72,7 @@ export function TasteResultView({
             {result.savingRatePercent}%
           </dd>
         </div>
-        <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md flex flex-col rounded-2xl border shadow-elevation-2">
+        <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border">
           <dt className="text-label-md text-on-surface-variant font-medium">
             Cảnh báo khi đã dùng
           </dt>
@@ -80,7 +80,7 @@ export function TasteResultView({
             {result.warningThresholdPercent}% ngân sách
           </dd>
         </div>
-        <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md flex flex-col rounded-2xl border shadow-elevation-2">
+        <div className="border-outline-variant bg-surface-container-lowest gap-gutter-xs p-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border">
           <dt className="text-label-md text-on-surface-variant font-medium">
             Bài học ưu tiên
           </dt>
@@ -109,16 +109,13 @@ export function TasteResultView({
               <div
                 key={type}
                 className={cn(
-                  "gap-gutter-sm border-outline-variant bg-surface-container-lowest p-gutter-md flex flex-col rounded-2xl border shadow-elevation-2",
+                  "gap-gutter-sm border-outline-variant bg-surface-container-lowest p-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border",
                   isCurrent && "border-primary ring-primary ring-2",
                 )}
               >
                 <div className="gap-gutter-sm flex items-center justify-between">
                   <span className="gap-gutter-xs flex items-center">
-                    <Icon
-                      className="text-primary size-5"
-                      aria-hidden="true"
-                    />
+                    <Icon className="text-primary size-5" aria-hidden="true" />
                     <Title as="h4" size="md">
                       {profile.label}
                     </Title>
