@@ -6,8 +6,10 @@ import {
   forecastMonth,
   isCountedInTotals,
   monthOf,
+  spendingFromTotals,
   sumByCategory,
   totalSpending,
+  type CategoryTotals,
   type ExpenseLike,
 } from "./forecastService.ts";
 
@@ -133,6 +135,33 @@ describe("sumByCategory", () => {
 
     expect(totalSpending(expenses, "2026-12")).toBe(200_000);
     expect(totalSpending(expenses, "2026-12")).toBe(sumOfSums);
+  });
+});
+
+describe("spendingFromTotals", () => {
+  it("cộng các nhóm được tính và bỏ qua tiền tiết kiệm, trả nợ", () => {
+    const totals: CategoryTotals = {
+      ...sumByCategory([], "2026-12"),
+      "Ăn uống & Nhu yếu phẩm": 150_000,
+      "Di chuyển": 30_000,
+      "Tiết kiệm & Đầu tư": 5_000_000,
+      "Thanh toán nợ / Trả sau": 3_000_000,
+    };
+
+    expect(spendingFromTotals(totals)).toBe(180_000);
+    expect(spendingFromTotals(sumByCategory([], "2026-12"))).toBe(0);
+  });
+
+  it("dùng được với tổng theo scope budget có chứa tiền tiết kiệm", () => {
+    const expenses: ExpenseLike[] = [
+      makeExpense(120_000, "2026-12-02"),
+      makeExpense(5_000_000, "2026-12-04", "Tiết kiệm & Đầu tư", true),
+    ];
+    const totals = sumByCategory(expenses, "2026-12", "budget");
+
+    expect(totals["Tiết kiệm & Đầu tư"]).toBe(5_000_000);
+    expect(spendingFromTotals(totals)).toBe(120_000);
+    expect(totalSpending(expenses, "2026-12")).toBe(120_000);
   });
 });
 

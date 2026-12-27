@@ -169,6 +169,18 @@ export function LessonDetail({
         </header>
 
         <div className="gap-gutter-lg p-gutter-lg sm:p-gutter-xl flex flex-col">
+          {recommendation.ai && (
+            <div className="bg-primary-soft p-gutter-md gap-gutter-sm flex flex-col rounded-xl [overflow-wrap:anywhere]">
+              <Label size="lg" tone="on-primary-soft">
+                Vì sao Gemini gợi ý bài này
+              </Label>
+              <Body tone="default">{recommendation.ai.reason}</Body>
+              {recommendation.ai.evidence && (
+                <Body>Câu trả lời của bạn · {recommendation.ai.evidence}</Body>
+              )}
+            </div>
+          )}
+
           {lesson.audio && (
             <AudioPlayer audioSrc={lesson.audio} title="Nghe bài học" />
           )}

@@ -1,7 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
-import type { Budget } from "../utils/db.ts";
-import { deleteBudget, getBudget, saveBudget } from "./budgetStorage.ts";
+import { db, type Budget, type Expense } from "../utils/db.ts";
+import {
+  deleteBudget,
+  getBudget,
+  getBudgetWithExpenses,
+  saveBudget,
+} from "./budgetStorage.ts";
+import * as expenseService from "./expenseService.ts";
 
 // Node không có IndexedDB nên chỉ kiểm tra các ca validate-first: lỗi nhập
 // liệu phải ném ZodError trước khi chạm Dexie. Các ca ghi DB thành công
@@ -71,4 +77,64 @@ describe("deleteBudget — validate tháng trước khi xoá DB", () => {
       await expect(deleteBudget(month)).rejects.toThrow(MONTH_PATTERN);
     },
   );
+});
+
+describe("getBudgetWithExpenses — đọc ngân sách kèm khoản chi của tháng", () => {
+  const expense: Expense = {
+    id: 1,
+    description: "Tiền trọ",
+    category: "Nhà ở & Tiện ích",
+    amount: 1_500_000,
+    date: "2026-12-01",
+    isFixed: true,
+    source: "user",
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("không đọc khoản chi khi tháng chưa có ngân sách", async () => {
+    vi.spyOn(db.budgets, "get").mockResolvedValue(undefined);
+    const list = vi.spyOn(expenseService, "listExpenses");
+    await expect(getBudgetWithExpenses("2026-12")).resolves.toEqual({
+      budget: null,
+      expenses: [],
+    });
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it("đọc khoản chi cho gợi ý Gemini ngay cả khi chưa đặt ngân sách", async () => {
+    vi.spyOn(db.budgets, "get").mockResolvedValue(undefined);
+    const list = vi
+      .spyOn(expenseService, "listExpenses")
+      .mockResolvedValue([expense]);
+    await expect(
+      getBudgetWithExpenses("2026-12", { includeWithoutBudget: true }),
+    ).resolves.toEqual({
+      budget: null,
+      expenses: [expense],
+    });
+    expect(list).toHaveBeenCalledExactlyOnceWith("2026-12");
+  });
+
+  it("chỉ đọc một lần đúng tháng khi đã có ngân sách", async () => {
+    vi.spyOn(db.budgets, "get").mockResolvedValue(VALID_BUDGET);
+    const list = vi
+      .spyOn(expenseService, "listExpenses")
+      .mockResolvedValue([expense]);
+    await expect(getBudgetWithExpenses("2026-12")).resolves.toEqual({
+      budget: VALID_BUDGET,
+      expenses: [expense],
+    });
+    expect(list).toHaveBeenCalledExactlyOnceWith("2026-12");
+  });
+
+  it("vẫn validate tháng trước khi đọc DB", async () => {
+    const list = vi.spyOn(expenseService, "listExpenses");
+    await expect(getBudgetWithExpenses("2026-13")).rejects.toThrow(
+      MONTH_PATTERN,
+    );
+    expect(list).not.toHaveBeenCalled();
+  });
 });

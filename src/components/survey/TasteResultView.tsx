@@ -8,6 +8,7 @@ import { Button } from "../ui/Button.tsx";
 import { Body, Display, Label, Title } from "../ui/Typography.tsx";
 import { cn } from "../ui/cn.ts";
 import { TASTE_ICONS } from "../ui/tasteIcons.ts";
+import SurveyLessonSuggestion from "./SurveyLessonSuggestion.tsx";
 
 interface TasteResultViewProps {
   result: TasteResult;
@@ -88,6 +89,8 @@ export function TasteResultView({
           </dd>
         </div>
       </dl>
+
+      <SurveyLessonSuggestion fallbackTitle={result.priorityLesson} />
 
       <div className="gap-gutter-md flex flex-col">
         <Title as="h3" size="lg">
