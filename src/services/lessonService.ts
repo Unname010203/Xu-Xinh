@@ -1,5 +1,6 @@
 import type { Category, SpendingType } from "../utils/db.ts";
 import { TASTE_PROFILES } from "./tasteService.ts";
+import type { QuizQuestion } from "./lessonQuiz.ts";
 
 // Bài học tài chính cá nhân (nội dung sẽ nằm ở src/data/lessons.ts).
 export type LessonBlock =
@@ -15,7 +16,12 @@ export interface Lesson {
   id: string;
   title: string;
   summary: string;
-  sections: { heading: string; body: string; blocks?: LessonBlock[] }[];
+  sections: {
+    heading: string;
+    body: string;
+    blocks?: LessonBlock[];
+    quiz?: QuizQuestion[];
+  }[];
   tasteTags: SpendingType[];
   categoryTags: Category[];
   minutes: number;

@@ -5,6 +5,7 @@ import {
   CircleCheck,
   Headphones,
   Hourglass,
+  ListChecks,
 } from "lucide-react";
 import type {
   LessonBlock,
@@ -13,6 +14,7 @@ import type {
 import { TASTE_PROFILES } from "../../services/tasteService.ts";
 import { Body, Button, Label, ReferenceRow, Title } from "../ui/index.ts";
 import { AudioPlayer } from "./AudioPlayer.tsx";
+import { LessonQuiz } from "./LessonQuiz.tsx";
 import { ReasonList } from "./ReasonList.tsx";
 import { CHIP_CLASSES, TOPIC_ICONS, lessonTopic } from "./lessonHelpers.ts";
 
@@ -171,20 +173,31 @@ export function LessonDetail({
             <AudioPlayer audioSrc={lesson.audio} title="Nghe bài học" />
           )}
 
-          {lesson.audio && (
+          {(lesson.audio || lesson.sections.some((section) => section.quiz)) && (
             <nav aria-label="Mục lục" className="flex flex-wrap gap-2">
               {lesson.sections.map((part, i) => (
                 <button
                   key={i}
                   type="button"
-                  className="bg-surface-container-low hover:bg-primary-soft cursor-pointer rounded-xl px-3 py-2 text-sm"
+                  className={
+                    part.quiz
+                      ? "bg-primary-soft text-on-primary-soft inline-flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium"
+                      : "bg-surface-container-low hover:bg-primary-soft cursor-pointer rounded-xl px-3 py-2 text-sm"
+                  }
                   onClick={() =>
                     document
                       .getElementById("part-" + i)
                       ?.scrollIntoView({ block: "start" })
                   }
                 >
-                  {part.heading}
+                  {part.quiz ? (
+                    <>
+                      <ListChecks className="size-4" aria-hidden="true" />
+                      Kiểm tra lại bài
+                    </>
+                  ) : (
+                    part.heading
+                  )}
                 </button>
               ))}
             </nav>
@@ -208,6 +221,12 @@ export function LessonDetail({
                   ))
                 ) : (
                   <Body>{section.body}</Body>
+                )}
+                {section.quiz && (
+                  <LessonQuiz
+                    key={`${lesson.id}-${index}`}
+                    questions={section.quiz}
+                  />
                 )}
               </section>
             ))}
