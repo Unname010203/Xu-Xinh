@@ -1,14 +1,97 @@
 import { useEffect, type ReactNode, type SubmitEvent } from "react";
 import { CircleAlert, X } from "lucide-react";
-import { methodNames, type Method } from "../../services/budgetPlans.ts";
+import {
+  allocateBudget,
+  budgetFieldGroups,
+  methodNames,
+  type BudgetFieldGroup,
+  type Method,
+} from "../../services/budgetPlans.ts";
 import { Button, IconButton, InputField, Label, Title } from "../ui/index.ts";
-import { CATEGORIES, type Category } from "../../utils/db.ts";
-import { VND_FORMATTER, formatMonthLabel } from "../../utils/format.ts";
+import { getCategoryGroup, type Category } from "../../utils/db.ts";
+import {
+  VND_FORMATTER,
+  formatMonthLabel,
+  formatVnd,
+} from "../../utils/format.ts";
 import { PlanPreview } from "./PlanPreview.tsx";
 import {
+  BUCKET_COLORS,
+  FALLBACK_GROUP_COLOR,
+  MANUAL_COLORS,
   MONTH_SELECT_CLASSES,
   type FieldErrors,
 } from "./budgetHelpers.ts";
+
+// Hai ô mỗi hàng. Nếu số ô lẻ, xếp ba ô cuối cùng một hàng khi đủ rộng.
+function limitFieldLayout(count: number, index: number) {
+  const base = "min-w-0 grow basis-full @md/fields:basis-2/5";
+  return count % 2 === 1 && index >= count - 3
+    ? base + " @2xl/fields:basis-3/10"
+    : base;
+}
+
+function LimitGroup({
+  group,
+  plan,
+  children,
+}: {
+  group: BudgetFieldGroup;
+  plan: ReturnType<typeof allocateBudget> | null;
+  children: ReactNode;
+}) {
+  const { label, bucketIndexes, categories } = group;
+  const colors = plan
+    ? bucketIndexes.map((i) => BUCKET_COLORS[i])
+    : [MANUAL_COLORS[getCategoryGroup(categories[0])]];
+  if (!colors.length) colors.push(FALLBACK_GROUP_COLOR);
+  const color = colors[0];
+  const buckets = plan ? bucketIndexes.map((i) => plan.buckets[i]) : [];
+  const percent = buckets.reduce((sum, b) => sum + b.percent, 0);
+  const total = buckets.reduce((sum, b) => sum + b.amount, 0);
+
+  // Hai lọ tích lũy có chung một ô nên viền chuyển giữa hai màu của chúng.
+  const frame =
+    colors.length > 1
+      ? {
+          borderColor: "transparent",
+          background: `linear-gradient(#fffffff2, #fffffff2) padding-box, linear-gradient(110deg, ${colors.join(", ")}) border-box`,
+        }
+      : { borderColor: color, backgroundColor: color + "0d" };
+
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={`@container/fields min-w-0 flex-1 rounded-lg border p-3 sm:p-4 ${plan && categories.length === 1 ? "basis-64" : "basis-full"}`}
+      style={frame}
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-body-md">
+        <div className="flex items-center gap-2 font-semibold">
+          <span aria-hidden="true" className="flex shrink-0 -space-x-0.5">
+            {colors.map((value) => (
+              <span
+                key={value}
+                className="size-2.5 rounded-full ring-1 ring-white"
+                style={{ backgroundColor: value }}
+              />
+            ))}
+          </span>
+          <span>
+            {label}
+            {percent > 0 && ` · ${percent}%`}
+          </span>
+        </div>
+        {percent > 0 && (
+          <strong className="font-semibold tabular-nums">
+            {total ? formatVnd(total) : "—"}
+          </strong>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-x-3 gap-y-2.5">{children}</div>
+    </div>
+  );
+}
 
 interface BudgetModalShellProps {
   role?: "dialog" | "alertdialog";
@@ -112,6 +195,8 @@ export function BudgetFormPanel({
   onCustomizeFromPlan,
   onCategoryLimitChange,
 }: BudgetFormPanelProps) {
+  const plan = method ? allocateBudget(method, amount) : null;
+
   return (
     <BudgetModalShell
       labelledBy="budget-form-title"
@@ -221,29 +306,37 @@ export function BudgetFormPanel({
               {method ? "(theo mẫu)" : "(không bắt buộc)"}
             </span>
           </Label>
-          <div className="gap-gutter-sm mt-gutter-xs grid grid-cols-1 sm:grid-cols-2">
-            {CATEGORIES.map((category) => (
-              <InputField
-                key={category}
-                label={category}
-                type="text"
-                inputMode="numeric"
-                readOnly={!!method}
-                value={
-                  method && limitInputs[category]
-                    ? VND_FORMATTER.format(Number(limitInputs[category]))
-                    : limitInputs[category]
-                }
-                onChange={(event) =>
-                  onCategoryLimitChange(category, event.target.value)
-                }
-                placeholder={method ? "Chưa phân bổ" : "Không bắt buộc"}
-                hint={null}
-                error={fieldErrors[category] ?? null}
-                disabled={submitting}
-                autoComplete="off"
-                className="tabular-nums"
-              />
+          <div className="mt-1 flex flex-wrap gap-3">
+            {budgetFieldGroups(method).map((group) => (
+              <LimitGroup group={group} plan={plan} key={group.label}>
+                {group.categories.map((category, index) => (
+                  <InputField
+                    key={category}
+                    label={category}
+                    type="text"
+                    inputMode="numeric"
+                    readOnly={!!method}
+                    value={
+                      method && limitInputs[category]
+                        ? VND_FORMATTER.format(Number(limitInputs[category]))
+                        : limitInputs[category]
+                    }
+                    onChange={(event) =>
+                      onCategoryLimitChange(category, event.target.value)
+                    }
+                    placeholder={method ? "Chưa phân bổ" : "Không bắt buộc"}
+                    hint={null}
+                    error={fieldErrors[category] ?? null}
+                    disabled={submitting}
+                    autoComplete="off"
+                    className="tabular-nums"
+                    containerClassName={limitFieldLayout(
+                      group.categories.length,
+                      index,
+                    )}
+                  />
+                ))}
+              </LimitGroup>
             ))}
           </div>
         </div>

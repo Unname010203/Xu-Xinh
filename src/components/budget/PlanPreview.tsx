@@ -4,15 +4,7 @@ import {
   type Method,
 } from "../../services/budgetPlans.ts";
 import { formatVnd } from "../../utils/format.ts";
-
-const PLAN_COLORS = [
-  "#f45370",
-  "#ff8b49",
-  "#159477",
-  "#6882ce",
-  "#9564bd",
-  "#bf7735",
-];
+import { BUCKET_COLORS } from "./budgetHelpers.ts";
 
 interface PlanPreviewProps {
   method: Method;
@@ -42,7 +34,10 @@ export function PlanPreview({ method, total }: PlanPreviewProps) {
         {buckets.map((b, i) => (
           <span
             key={b.label}
-            style={{ width: b.percent + "%", backgroundColor: PLAN_COLORS[i] }}
+            style={{
+              width: b.percent + "%",
+              backgroundColor: BUCKET_COLORS[i],
+            }}
           />
         ))}
       </div>
@@ -52,7 +47,7 @@ export function PlanPreview({ method, total }: PlanPreviewProps) {
             <div className="text-body-md text-on-surface-variant flex items-center gap-2 font-normal">
               <span
                 className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: PLAN_COLORS[i] }}
+                style={{ backgroundColor: BUCKET_COLORS[i] }}
                 aria-hidden="true"
               />
               {b.label} · {b.percent}%

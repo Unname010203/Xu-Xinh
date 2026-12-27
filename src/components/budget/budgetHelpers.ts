@@ -1,5 +1,27 @@
-import { CATEGORIES, type Category } from "../../utils/db.ts";
+import {
+  CATEGORIES,
+  type Category,
+  type CategoryGroup,
+} from "../../utils/db.ts";
 import { MONTH_PATTERN, formatVnd } from "../../utils/format.ts";
+
+export const BUCKET_COLORS = [
+  "#f45370",
+  "#ff8b49",
+  "#159477",
+  "#6882ce",
+  "#9564bd",
+  "#bf7735",
+];
+
+export const MANUAL_COLORS: Record<CategoryGroup, string> = {
+  "Thiết yếu": BUCKET_COLORS[0],
+  "Học tập": BUCKET_COLORS[3],
+  "Linh hoạt": BUCKET_COLORS[1],
+  "Nợ & Tích lũy": BUCKET_COLORS[2],
+};
+
+export const FALLBACK_GROUP_COLOR = "#a69d98";
 
 export const PANEL_CLASSES =
   "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col rounded-2xl border shadow-elevation-2";
