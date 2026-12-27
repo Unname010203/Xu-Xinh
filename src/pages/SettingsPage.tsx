@@ -223,7 +223,7 @@ export default function SettingsPage() {
   return (
     <section
       aria-label="Cài đặt"
-      className="gap-gutter-lg mx-auto flex w-full max-w-6xl flex-col"
+      className="gap-gutter-lg mx-auto flex w-full max-w-[1440px] flex-col"
     >
       <header className="gap-gutter-xs flex flex-col">
         <Display className="gap-gutter-sm flex items-center">
