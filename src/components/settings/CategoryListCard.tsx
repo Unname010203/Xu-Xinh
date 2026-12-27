@@ -9,7 +9,7 @@ export function CategoryListCard() {
   return (
     <section
       aria-labelledby="nhom-chi-tieu-title"
-      className={cn(SETTINGS_CARD_CLASSES, "gap-gutter-md lg:col-span-12")}
+      className={cn(SETTINGS_CARD_CLASSES, "gap-gutter-md")}
     >
       <div className="gap-gutter-sm flex flex-wrap items-start justify-between">
         <div className="gap-gutter-xs flex flex-col">

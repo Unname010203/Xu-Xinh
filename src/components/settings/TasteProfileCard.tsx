@@ -21,7 +21,7 @@ export function TasteProfileCard({
   return (
     <section
       aria-labelledby="khau-vi-title"
-      className={cn(SETTINGS_CARD_CLASSES, "gap-gutter-md lg:col-span-6")}
+      className={cn(SETTINGS_CARD_CLASSES, "gap-gutter-md")}
     >
       <div className="gap-gutter-sm flex flex-wrap items-center justify-between">
         <Title as="h2" id="khau-vi-title">

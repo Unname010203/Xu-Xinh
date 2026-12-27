@@ -16,7 +16,7 @@ export function AiAutoClassifyCard({
   return (
     <section
       aria-labelledby="phan-loai-title"
-      className={cn(SETTINGS_CARD_CLASSES, "gap-gutter-md lg:col-span-6")}
+      className={cn(SETTINGS_CARD_CLASSES, "gap-gutter-md")}
     >
       <div className="gap-gutter-sm flex items-start">
         <span

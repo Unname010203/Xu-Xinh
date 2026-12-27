@@ -23,7 +23,7 @@ export function DataBackupCard({
   return (
     <section
       aria-labelledby="du-lieu-title"
-      className={cn(SETTINGS_CARD_CLASSES, "gap-gutter-md lg:col-span-6")}
+      className={cn(SETTINGS_CARD_CLASSES, "gap-gutter-md")}
     >
       <div className="gap-gutter-xs flex flex-col">
         <Title as="h2" id="du-lieu-title">

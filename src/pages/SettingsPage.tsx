@@ -253,50 +253,56 @@ export default function SettingsPage() {
         </p>
       )}
 
-      <div className="gap-gutter-lg grid grid-cols-1 items-start lg:grid-cols-12">
-        <AiAutoClassifyCard enabled={aiEnabled} onToggle={handleAiToggle} />
+      <div className="gap-gutter-lg flex flex-col">
+        <div className="gap-gutter-lg grid grid-cols-1 items-start lg:grid-cols-2">
+          <div className="gap-gutter-lg flex min-w-0 flex-col">
+            <AiAutoClassifyCard enabled={aiEnabled} onToggle={handleAiToggle} />
 
-        <TasteProfileCard
-          tasteType={tasteType}
-          busy={busy}
-          onChooseTaste={handleTasteChange}
-          onRedoSurvey={() => navigate("/survey")}
-        />
+            <GeminiApiKeyCard
+              geminiInput={geminiInput}
+              showKey={showKey}
+              rememberKey={rememberKey}
+              keyRemembered={keyRemembered}
+              hasGemini={hasGemini}
+              keyError={keyError}
+              busy={busy}
+              onInputChange={(value) => {
+                setGeminiInput(value);
+                setKeyError(null);
+                setError(null);
+                setMessage(null);
+              }}
+              onToggleShowKey={() => setShowKey((prev) => !prev)}
+              onRememberKeyChange={setRememberKey}
+              onSave={handleSaveGemini}
+              onClear={handleClearGemini}
+            />
+          </div>
 
-        <GeminiApiKeyCard
-          geminiInput={geminiInput}
-          showKey={showKey}
-          rememberKey={rememberKey}
-          keyRemembered={keyRemembered}
-          hasGemini={hasGemini}
-          keyError={keyError}
-          busy={busy}
-          onInputChange={(value) => {
-            setGeminiInput(value);
-            setKeyError(null);
-            setError(null);
-            setMessage(null);
-          }}
-          onToggleShowKey={() => setShowKey((prev) => !prev)}
-          onRememberKeyChange={setRememberKey}
-          onSave={handleSaveGemini}
-          onClear={handleClearGemini}
-        />
+          <div className="gap-gutter-lg flex min-w-0 flex-col">
+            <TasteProfileCard
+              tasteType={tasteType}
+              busy={busy}
+              onChooseTaste={handleTasteChange}
+              onRedoSurvey={() => navigate("/survey")}
+            />
 
-        <DataBackupCard
-          busy={busy}
-          fileInputRef={fileInputRef}
-          onExport={handleExport}
-          onImport={handleImport}
-          onRequestDeleteAll={() => setConfirmingDelete(true)}
-        />
+            <DataBackupCard
+              busy={busy}
+              fileInputRef={fileInputRef}
+              onExport={handleExport}
+              onImport={handleImport}
+              onRequestDeleteAll={() => setConfirmingDelete(true)}
+            />
+          </div>
+        </div>
 
         <CategoryListCard />
 
         {/* Về Xu Xinh — footer full hàng */}
         <section
           aria-label="Về Xu Xinh"
-          className="border-outline-variant gap-gutter-sm pt-gutter-md col-span-full flex w-full items-center self-start border-t"
+          className="border-outline-variant gap-gutter-sm pt-gutter-md flex w-full items-center self-start border-t"
         >
           <LogoMark className="size-8" />
           <span className="text-title-md text-on-surface font-medium">
