@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
 import { useSearchParams } from "react-router";
 import { LessonDetail } from "../components/lessons/LessonDetail.tsx";
 import { LessonEmptyState } from "../components/lessons/LessonEmptyState.tsx";
@@ -23,25 +22,18 @@ import {
   cn,
   type ReferenceRowProps,
 } from "../components/ui/index.ts";
+import { useLessonRecommendations } from "../components/useLessonRecommendations.ts";
 import { LESSONS } from "../data/lessons.ts";
-import { categoryBudgetStatus } from "../services/budgetService.ts";
-import { getBudget } from "../services/budgetStorage.ts";
 import {
-  getCompletedLessonIds,
   markLessonCompleted,
   unmarkLessonCompleted,
 } from "../services/lessonProgressStorage.ts";
-import {
-  priorityLessonForTaste,
-  recommendLessons,
-  type LessonRecommendation,
-} from "../services/lessonService.ts";
+import type { LessonRecommendation } from "../services/lessonService.ts";
 import {
   DEFAULT_TASTE_TYPE,
   getSavedProfile,
 } from "../services/tasteService.ts";
-import { db, type Category, type SpendingType } from "../utils/db.ts";
-import { currentMonth } from "../utils/format.ts";
+import type { SpendingType } from "../utils/db.ts";
 
 // Trang danh sách chưa có dữ liệu tài liệu tham khảo riêng trong mã nguồn.
 // Khi có nguồn thật, thêm vào đây để render bằng ReferenceRow; mảng rỗng thật
@@ -55,12 +47,21 @@ const PILL_UNSELECTED =
   "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low";
 
 export default function LessonsPage() {
-  const [month] = useState<string>(() => currentMonth());
   const [tasteType, setTasteType] = useState<SpendingType>(DEFAULT_TASTE_TYPE);
   const [query, setQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   const selectedLessonId = params.get("bai");
+  const inLesson = LESSONS.some((lesson) => lesson.id === selectedLessonId);
+  const {
+    ready,
+    completedSet,
+    featured,
+    recommendations,
+    pending,
+    failed,
+    retry,
+  } = useLessonRecommendations({ cacheOnly: inLesson });
   const [busyLessonId, setBusyLessonId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -82,44 +83,6 @@ export default function LessonsPage() {
     };
   }, []);
 
-  // Ngân sách + chi tiêu tháng này và tiến độ học bài. useLiveQuery tự cập
-  // nhật khi bảng lessonProgress đổi sau thao tác đánh dấu đã học.
-  const data = useLiveQuery(async () => {
-    const [budget, expenses, completedIds] = await Promise.all([
-      getBudget(month),
-      db.expenses.toArray(),
-      getCompletedLessonIds(),
-    ]);
-    return { budget, expenses, completedIds };
-  }, [month]);
-
-  const overBudgetCategories = useMemo<Category[]>(() => {
-    if (data === undefined) return [];
-    const { budget, expenses } = data;
-    if (budget === null) return [];
-    return categoryBudgetStatus(expenses, budget, tasteType, "alerts")
-      .filter(
-        (item) =>
-          item.status.status === "warning" || item.status.status === "exceeded",
-      )
-      .map((item) => item.category);
-  }, [data, tasteType]);
-
-  const completedIds = data?.completedIds;
-  const completedSet = useMemo(
-    () => new Set<string>(completedIds ?? []),
-    [completedIds],
-  );
-
-  const recommendations = useMemo<LessonRecommendation[]>(() => {
-    if (completedIds === undefined) return [];
-    return recommendLessons(LESSONS, {
-      tasteType,
-      overBudgetCategories,
-      completedLessonIds: completedIds,
-    });
-  }, [tasteType, overBudgetCategories, completedIds]);
-
   const trimmedQuery = query.trim();
   const hasQuery = trimmedQuery !== "";
   const topics = useMemo(() => uniqueLessonTopics(LESSONS), []);
@@ -135,17 +98,6 @@ export default function LessonsPage() {
       ),
     [recommendations, query, selectedTopic],
   );
-
-  const priorityLesson =
-    priorityLessonForTaste(LESSONS, tasteType) ??
-    recommendations.find((item) => item.lesson.tasteTags.includes(tasteType))
-      ?.lesson ??
-    null;
-  const priorityRecommendation =
-    priorityLesson === null
-      ? null
-      : (recommendations.find((item) => item.lesson.id === priorityLesson.id) ??
-        null);
 
   const selectedRecommendation =
     selectedLessonId === null
@@ -262,7 +214,7 @@ export default function LessonsPage() {
         </div>
       )}
 
-      {data === undefined ? (
+      {!ready ? (
         <p
           role="status"
           className="text-body-md text-on-surface-variant font-normal"
@@ -279,11 +231,13 @@ export default function LessonsPage() {
             />
           )}
 
-          {!hasQuery && priorityLesson !== null && (
+          {!hasQuery && featured && (
             <PriorityLessonBanner
-              lesson={priorityLesson}
-              reason={priorityRecommendation?.reasons[0]}
+              recommendation={featured}
               tasteType={tasteType}
+              pending={pending}
+              failed={failed}
+              retry={retry}
               onSelect={selectLesson}
             />
           )}
@@ -353,8 +307,17 @@ export default function LessonsPage() {
                       className="flex-1"
                       icon={TOPIC_ICONS[lessonTopic(item.lesson)]}
                     />
-                    {item.reasons.length > 0 && (
-                      <ReasonList reasons={item.reasons.slice(0, 1)} />
+                    {item.ai ? (
+                      <p className="text-label-md text-on-surface-variant [overflow-wrap:anywhere]">
+                        <span className="text-primary font-medium">
+                          Gemini ·{" "}
+                        </span>
+                        {item.ai.reason}
+                      </p>
+                    ) : (
+                      item.reasons.length > 0 && (
+                        <ReasonList reasons={item.reasons.slice(0, 1)} />
+                      )
                     )}
                   </li>
                 );

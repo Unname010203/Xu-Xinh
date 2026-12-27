@@ -1,6 +1,7 @@
 import { budgetSchema } from "../schema/budget.ts";
 import { monthSchema } from "../schema/common.ts";
 import { db, type Budget, type Expense } from "../utils/db.ts";
+import { listExpenses } from "./expenseService.ts";
 import { isCountedInTotals, monthOf } from "./forecastService.ts";
 
 // Lớp đọc/ghi ngân sách mỏng trên Dexie. Mọi hàm validate trước khi chạm DB
@@ -21,6 +22,17 @@ export async function saveBudget(budget: Budget): Promise<Budget> {
 export async function deleteBudget(month: string): Promise<void> {
   const parsedMonth = monthSchema.parse(month);
   await db.budgets.delete(parsedMonth);
+}
+
+// Gemini có thể gợi ý từ chi tiêu thực tế ngay cả khi chưa đặt ngân sách.
+export async function getBudgetWithExpenses(
+  month: string,
+  { includeWithoutBudget = false }: { includeWithoutBudget?: boolean } = {},
+) {
+  const budget = await getBudget(month);
+  const expenses =
+    budget || includeWithoutBudget ? await listExpenses(month) : [];
+  return { budget, expenses };
 }
 
 // Khoản cố định của một tháng: đúng tháng, được đánh dấu isFixed và thuộc nhóm

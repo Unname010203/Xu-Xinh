@@ -1,30 +1,37 @@
 import { Headphones, Sparkles } from "lucide-react";
-import type { Lesson } from "../../services/lessonService.ts";
+import type { LessonRecommendation } from "../../services/lessonService.ts";
 import { TASTE_PROFILES } from "../../services/tasteService.ts";
 import type { SpendingType } from "../../utils/db.ts";
+import { LessonAiStatus } from "../LessonAiStatus.tsx";
 import { Body, Button, Label, Title } from "../ui/index.ts";
 import { TOPIC_ICONS, lessonTopic } from "./lessonHelpers.ts";
 
 interface PriorityLessonBannerProps {
-  lesson: Lesson;
-  reason?: string;
+  recommendation: LessonRecommendation;
   tasteType: SpendingType;
+  pending: boolean;
+  failed: boolean;
+  retry: () => void;
   onSelect: (lessonId: string) => void;
 }
 
 export function PriorityLessonBanner({
-  lesson,
-  reason,
+  recommendation,
   tasteType,
+  pending,
+  failed,
+  retry,
   onSelect,
 }: PriorityLessonBannerProps) {
+  const lesson = recommendation.lesson;
+  const ai = recommendation.ai;
   const topic = lessonTopic(lesson);
-  const PriorityIcon = TOPIC_ICONS[topic] ?? Sparkles;
+  const PriorityIcon = ai ? Sparkles : (TOPIC_ICONS[topic] ?? Sparkles);
 
   return (
     <section
       aria-label="Bài học ưu tiên cho bạn"
-      className="border-primary/30 bg-primary-soft p-gutter-lg gap-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border"
+      className="border-primary/30 bg-primary-soft p-gutter-lg gap-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border [overflow-wrap:anywhere]"
     >
       <div className="gap-gutter-sm flex items-start justify-between">
         <div className="gap-gutter-sm flex items-center">
@@ -36,7 +43,7 @@ export function PriorityLessonBanner({
           </span>
           <div className="gap-gutter-xs flex flex-col">
             <Label size="md" tone="on-primary-soft">
-              Bài học ưu tiên cho bạn
+              {ai ? "Gemini gợi ý cho bạn" : "Bài học ưu tiên cho bạn"}
             </Label>
             <Title as="h2" size="lg">
               {lesson.title}
@@ -47,11 +54,16 @@ export function PriorityLessonBanner({
           {topic}
         </span>
       </div>
-      <Body tone="default">{lesson.summary}</Body>
+      <Body tone="default">{ai?.reason ?? lesson.summary}</Body>
+      {ai?.evidence && <Body>Câu trả lời của bạn · {ai.evidence}</Body>}
+      <LessonAiStatus pending={pending} failed={failed} retry={retry} />
       <div className="gap-gutter-sm flex flex-wrap items-center justify-between">
         <div className="text-label-md text-on-primary-soft gap-gutter-xs flex flex-wrap items-center font-medium">
           <span>
-            {reason ?? `Gợi ý theo khẩu vị ${TASTE_PROFILES[tasteType].label}`}
+            {ai
+              ? topic
+              : (recommendation.reasons[0] ??
+                `Gợi ý theo khẩu vị ${TASTE_PROFILES[tasteType].label}`)}
           </span>
           <span aria-hidden="true">•</span>
           <span className="gap-gutter-xs inline-flex items-center">
