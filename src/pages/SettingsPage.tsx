@@ -25,8 +25,10 @@ import {
 } from "../services/backupService.ts";
 import {
   DEFAULT_TASTE_TYPE,
+  TASTE_PROFILES,
   getSavedProfile,
   tasteResultFromProfile,
+  updateTastePreference,
 } from "../services/tasteService.ts";
 import type { SpendingType } from "../utils/db.ts";
 
@@ -70,6 +72,22 @@ export default function SettingsPage() {
   function handleAiToggle(checked: boolean) {
     setAiSuggestionsEnabled(checked);
     setAiEnabled(checked);
+  }
+
+  async function handleTasteChange(type: SpendingType) {
+    if (busy || type === tasteType) return;
+    setBusy(true);
+    setMessage(null);
+    setError(null);
+    try {
+      await updateTastePreference(type);
+      setTasteType(type);
+      setMessage(`Đã đổi khẩu vị sang ${TASTE_PROFILES[type].label}.`);
+    } catch {
+      setError("Không lưu được khẩu vị. Vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function syncKeyState() {
@@ -240,6 +258,8 @@ export default function SettingsPage() {
 
         <TasteProfileCard
           tasteType={tasteType}
+          busy={busy}
+          onChooseTaste={handleTasteChange}
           onRedoSurvey={() => navigate("/survey")}
         />
 

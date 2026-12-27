@@ -1,10 +1,4 @@
-import {
-  PartyPopper,
-  PiggyBank,
-  RotateCcw,
-  Scale,
-  type LucideIcon,
-} from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import {
   TASTE_PROFILES,
   type TasteResult,
@@ -13,12 +7,7 @@ import type { SpendingType } from "../../utils/db.ts";
 import { Button } from "../ui/Button.tsx";
 import { Body, Display, Label, Title } from "../ui/Typography.tsx";
 import { cn } from "../ui/cn.ts";
-
-const TASTE_ICONS: Record<SpendingType, LucideIcon> = {
-  saving: PiggyBank,
-  balanced: Scale,
-  relaxed: PartyPopper,
-};
+import { TASTE_ICONS } from "../ui/tasteIcons.ts";
 
 interface TasteResultViewProps {
   result: TasteResult;
@@ -69,7 +58,7 @@ export function TasteResultView({
         </div>
       ) : (
         <Body className="text-center">
-          Bạn đã bỏ qua khảo sát nên app dùng khẩu vị mặc định.
+          Bạn có thể đổi khẩu vị bất cứ lúc nào trong Cài đặt.
         </Body>
       )}
 

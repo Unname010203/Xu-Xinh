@@ -89,21 +89,21 @@ export function TasteQuestionWizard({
 
       {/* Wizard: chỉ hiện câu hỏi của bước hiện tại */}
       {SURVEY_QUESTIONS.filter((_, index) => index === stepIndex).map(
-        (question, index) => (
+        (question) => (
           <fieldset
             key={question.id}
             className="border-outline-variant bg-surface-container-lowest gap-gutter-md p-gutter-lg animate-fade-in flex flex-col rounded-2xl border shadow-elevation-2"
           >
             <legend className="sr-only">
-              Câu {index + 1}: {question.text}
+              Câu {stepIndex + 1}: {question.text}
             </legend>
             <Title as="h3" size="lg" className="text-balance">
-              <span className="text-primary">Câu {index + 1}:</span>{" "}
+              <span className="text-primary">Câu {stepIndex + 1}:</span>{" "}
               {question.text}
             </Title>
             <div
               role="radiogroup"
-              aria-label={`Câu ${index + 1}: ${question.text}`}
+              aria-label={`Câu ${stepIndex + 1}: ${question.text}`}
               className="gap-gutter-sm flex flex-col"
             >
               {LIKERT_OPTIONS.map((option) => {
