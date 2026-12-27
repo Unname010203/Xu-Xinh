@@ -1,5 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
+import { ArrowLeft } from "lucide-react";
+import { TasteOptions } from "../components/TasteOptions.tsx";
 import { TasteQuestionWizard } from "../components/survey/TasteQuestionWizard.tsx";
 import { TasteResultView } from "../components/survey/TasteResultView.tsx";
 import { Button } from "../components/ui/Button.tsx";
@@ -16,6 +18,7 @@ import {
   type TasteAnswers,
   type TasteResult,
 } from "../services/tasteService.ts";
+import type { SpendingType } from "../utils/db.ts";
 
 export default function TasteSurveyPage() {
   const navigate = useNavigate();
@@ -26,6 +29,8 @@ export default function TasteSurveyPage() {
   const [error, setError] = useState<string | null>(null);
   // Wizard theo Stitch: màn Mở đầu -> từng câu một -> kết quả
   const [stage, setStage] = useState<"intro" | "questions">("intro");
+  // Giữ lại bước khảo sát và câu trả lời khi mở rồi quay lại từ màn tự chọn.
+  const [choosingTaste, setChoosingTaste] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
 
   // Đã khảo sát trước đó thì hiển thị thẳng kết quả đã lưu
@@ -83,13 +88,21 @@ export default function TasteSurveyPage() {
     }
   }
 
-  async function handleSkip() {
+  function handleSkip() {
+    setError(null);
+    setChoosingTaste(true);
+    window.scrollTo({ top: 0 });
+  }
+
+  async function chooseTaste(type: SpendingType) {
+    if (submitting) return;
     setSubmitting(true);
     setError(null);
     try {
-      const tasteResult = await skipTasteSurvey();
-      setResult(tasteResult);
-      window.scrollTo({ top: 0 });
+      await skipTasteSurvey(type);
+      // Khác backup: Welcome đã xử lý khoá Gemini trước khi vào khảo sát,
+      // nên chọn xong khẩu vị thì vào thẳng app, không mở hộp thoại khoá.
+      void navigate("/", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Có lỗi xảy ra");
     } finally {
@@ -123,7 +136,45 @@ export default function TasteSurveyPage() {
         <LogoHorizontal className="mb-gutter-lg w-44 sm:w-52" />
       </header>
 
-      {!result && stage === "intro" && (
+      {choosingTaste && (
+        <section
+          aria-labelledby="choose-taste"
+          className="gap-gutter-lg mx-auto flex max-w-xl flex-col"
+        >
+          <div className="gap-gutter-sm flex flex-col items-center text-center">
+            <Display id="choose-taste" accent="chi tiêu">
+              Chọn khẩu vị
+            </Display>
+            <Body>
+              Chọn mức phù hợp với bạn. Bạn có thể đổi lại trong Cài đặt.
+            </Body>
+          </div>
+          <TasteOptions onChoose={chooseTaste} disabled={submitting} />
+          {error && (
+            <p
+              role="alert"
+              className="bg-error-container text-on-error-container text-body-md px-gutter-md py-gutter-sm rounded-lg font-normal"
+            >
+              {error}
+            </p>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            className="self-center"
+            iconLeft={ArrowLeft}
+            disabled={submitting}
+            onClick={() => {
+              setChoosingTaste(false);
+              setError(null);
+            }}
+          >
+            Quay lại
+          </Button>
+        </section>
+      )}
+
+      {!choosingTaste && !result && stage === "intro" && (
         <section className="gap-gutter-12 animate-fade-in flex flex-col items-center text-center">
           <MascotXu variant="vui" className="size-24" />
           <Display accent="kiểu nào?">Bạn chi tiêu</Display>
@@ -147,35 +198,36 @@ export default function TasteSurveyPage() {
               Bỏ qua
             </Button>
           </div>
-          <Body>Bỏ qua sẽ dùng mức Cân bằng.</Body>
+          <Body>Bỏ qua khảo sát để tự chọn khẩu vị chi tiêu.</Body>
         </section>
       )}
 
-      {result ? (
-        <TasteResultView
-          result={result}
-          onStartApp={() => navigate("/")}
-          onRedo={handleRedo}
-        />
-      ) : stage === "questions" ? (
-        <TasteQuestionWizard
-          answers={answers}
-          stepIndex={stepIndex}
-          answeredCount={answeredCount}
-          allAnswered={allAnswered}
-          currentAnswered={currentAnswered}
-          isLastStep={isLastStep}
-          submitting={submitting}
-          error={error}
-          onSelectAnswer={(questionId, value) =>
-            setAnswers((prev) => ({ ...prev, [questionId]: value }))
-          }
-          onSkip={handleSkip}
-          onBack={handleBack}
-          onNext={handleNext}
-          onSubmit={handleSubmit}
-        />
-      ) : null}
+      {!choosingTaste &&
+        (result ? (
+          <TasteResultView
+            result={result}
+            onStartApp={() => navigate("/")}
+            onRedo={handleRedo}
+          />
+        ) : stage === "questions" ? (
+          <TasteQuestionWizard
+            answers={answers}
+            stepIndex={stepIndex}
+            answeredCount={answeredCount}
+            allAnswered={allAnswered}
+            currentAnswered={currentAnswered}
+            isLastStep={isLastStep}
+            submitting={submitting}
+            error={error}
+            onSelectAnswer={(questionId, value) =>
+              setAnswers((prev) => ({ ...prev, [questionId]: value }))
+            }
+            onSkip={handleSkip}
+            onBack={handleBack}
+            onNext={handleNext}
+            onSubmit={handleSubmit}
+          />
+        ) : null)}
     </main>
   );
 }
