@@ -14,7 +14,7 @@ export default function SurveyLessonSuggestion({
   return (
     <section
       aria-label="Bài học ưu tiên"
-      className="bg-primary-soft text-on-primary-soft gap-gutter-sm p-gutter-md flex flex-col rounded-xl [overflow-wrap:anywhere]"
+      className="bg-primary-soft text-on-primary-soft gap-gutter-sm p-gutter-md flex flex-col rounded-xl wrap-anywhere"
     >
       <div className="text-label-lg flex items-center gap-2 font-medium">
         <Icon aria-hidden="true" className="size-5 shrink-0" />

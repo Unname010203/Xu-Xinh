@@ -102,3 +102,11 @@ export function parseOptionalAmount(raw: string): ParsedAmountField {
   }
   return { value };
 }
+
+// Hai ô mỗi hàng. Nếu số ô lẻ, xếp ba ô cuối cùng một hàng khi đủ rộng.
+export function limitFieldLayout(count: number, index: number) {
+  const base = "min-w-0 grow basis-full @md/fields:basis-2/5";
+  return count % 2 === 1 && index >= count - 3
+    ? base + " @2xl/fields:basis-3/10"
+    : base;
+}

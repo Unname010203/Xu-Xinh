@@ -185,7 +185,7 @@ export default function LessonsPage() {
     <section
       id="lesson-list"
       aria-label="Bài học"
-      className="gap-gutter-lg mx-auto flex max-w-[1440px] flex-col"
+      className="gap-gutter-lg mx-auto flex max-w-360 flex-col"
     >
       <header className="gap-gutter-md flex flex-wrap items-end justify-between">
         <div className="gap-gutter-xs flex flex-col">
@@ -308,7 +308,7 @@ export default function LessonsPage() {
                       icon={TOPIC_ICONS[lessonTopic(item.lesson)]}
                     />
                     {item.ai ? (
-                      <p className="text-label-md text-on-surface-variant [overflow-wrap:anywhere]">
+                      <p className="text-label-md text-on-surface-variant wrap-anywhere">
                         <span className="text-primary font-medium">
                           Gemini ·{" "}
                         </span>

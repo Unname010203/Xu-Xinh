@@ -322,7 +322,7 @@ export default function ExpensesPage() {
     <>
       <Toast kind="success" message={toastMessage} onClose={dismissToast} />
       <section
-        className="gap-gutter-lg mx-auto flex max-w-[1440px] flex-col"
+        className="gap-gutter-lg mx-auto flex max-w-360 flex-col"
         aria-label="Khoản chi"
       >
         <header className="gap-gutter-md flex flex-wrap items-end justify-between">

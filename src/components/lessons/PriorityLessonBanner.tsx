@@ -31,7 +31,7 @@ export function PriorityLessonBanner({
   return (
     <section
       aria-label="Bài học ưu tiên cho bạn"
-      className="border-primary/30 bg-primary-soft p-gutter-lg gap-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border [overflow-wrap:anywhere]"
+      className="border-primary/30 bg-primary-soft p-gutter-lg gap-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border wrap-anywhere"
     >
       <div className="gap-gutter-sm flex items-start justify-between">
         <div className="gap-gutter-sm flex items-center">

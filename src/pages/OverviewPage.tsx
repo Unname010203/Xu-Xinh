@@ -214,7 +214,7 @@ export default function OverviewPage() {
   return (
     <section
       aria-label="Tổng quan"
-      className="gap-gutter-lg mx-auto flex w-full max-w-[1440px] flex-col"
+      className="gap-gutter-lg mx-auto flex w-full max-w-360 flex-col"
     >
       <header className="gap-gutter-md flex flex-wrap items-center justify-between">
         <div className="gap-gutter-xs flex flex-col">

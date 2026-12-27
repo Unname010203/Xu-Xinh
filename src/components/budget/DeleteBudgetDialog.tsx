@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { Body, Button, Title } from "../ui/index.ts";
 import { formatVnd } from "../../utils/format.ts";
-import { BudgetModalShell } from "./BudgetFormPanel.tsx";
+import { BudgetModalShell } from "./BudgetModalShell.tsx";
 
 interface DeleteBudgetDialogProps {
   monthLabel: string;

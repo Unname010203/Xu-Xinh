@@ -1,156 +1,22 @@
-import { useEffect, type ReactNode, type SubmitEvent } from "react";
+import { type SubmitEvent } from "react";
 import { CircleAlert, X } from "lucide-react";
 import {
   allocateBudget,
   budgetFieldGroups,
   methodNames,
-  type BudgetFieldGroup,
   type Method,
 } from "../../services/budgetPlans.ts";
 import { Button, IconButton, InputField, Label, Title } from "../ui/index.ts";
-import { getCategoryGroup, type Category } from "../../utils/db.ts";
-import {
-  VND_FORMATTER,
-  formatMonthLabel,
-  formatVnd,
-} from "../../utils/format.ts";
+import { type Category } from "../../utils/db.ts";
+import { VND_FORMATTER, formatMonthLabel } from "../../utils/format.ts";
+import { BudgetModalShell } from "./BudgetModalShell.tsx";
+import { LimitGroup } from "./LimitGroup.tsx";
 import { PlanPreview } from "./PlanPreview.tsx";
 import {
-  BUCKET_COLORS,
-  FALLBACK_GROUP_COLOR,
-  MANUAL_COLORS,
   MONTH_SELECT_CLASSES,
+  limitFieldLayout,
   type FieldErrors,
 } from "./budgetHelpers.ts";
-
-// Hai ô mỗi hàng. Nếu số ô lẻ, xếp ba ô cuối cùng một hàng khi đủ rộng.
-function limitFieldLayout(count: number, index: number) {
-  const base = "min-w-0 grow basis-full @md/fields:basis-2/5";
-  return count % 2 === 1 && index >= count - 3
-    ? base + " @2xl/fields:basis-3/10"
-    : base;
-}
-
-function LimitGroup({
-  group,
-  plan,
-  children,
-}: {
-  group: BudgetFieldGroup;
-  plan: ReturnType<typeof allocateBudget> | null;
-  children: ReactNode;
-}) {
-  const { label, bucketIndexes, categories } = group;
-  const colors = plan
-    ? bucketIndexes.map((i) => BUCKET_COLORS[i])
-    : [MANUAL_COLORS[getCategoryGroup(categories[0])]];
-  if (!colors.length) colors.push(FALLBACK_GROUP_COLOR);
-  const color = colors[0];
-  const buckets = plan ? bucketIndexes.map((i) => plan.buckets[i]) : [];
-  const percent = buckets.reduce((sum, b) => sum + b.percent, 0);
-  const total = buckets.reduce((sum, b) => sum + b.amount, 0);
-
-  // Hai lọ tích lũy có chung một ô nên viền chuyển giữa hai màu của chúng.
-  const frame =
-    colors.length > 1
-      ? {
-          borderColor: "transparent",
-          background: `linear-gradient(#fffffff2, #fffffff2) padding-box, linear-gradient(110deg, ${colors.join(", ")}) border-box`,
-        }
-      : { borderColor: color, backgroundColor: color + "0d" };
-
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className={`@container/fields min-w-0 flex-1 rounded-lg border p-3 sm:p-4 ${plan && categories.length === 1 ? "basis-64" : "basis-full"}`}
-      style={frame}
-    >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-body-md">
-        <div className="flex items-center gap-2 font-semibold">
-          <span aria-hidden="true" className="flex shrink-0 -space-x-0.5">
-            {colors.map((value) => (
-              <span
-                key={value}
-                className="size-2.5 rounded-full ring-1 ring-white"
-                style={{ backgroundColor: value }}
-              />
-            ))}
-          </span>
-          <span>
-            {label}
-            {percent > 0 && ` · ${percent}%`}
-          </span>
-        </div>
-        {percent > 0 && (
-          <strong className="font-semibold tabular-nums">
-            {total ? formatVnd(total) : "—"}
-          </strong>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-2.5">{children}</div>
-    </div>
-  );
-}
-
-interface BudgetModalShellProps {
-  role?: "dialog" | "alertdialog";
-  labelledBy: string;
-  describedBy?: string;
-  busy?: boolean;
-  /** Biểu mẫu ngân sách rộng hơn hộp xác nhận để chứa lưới 11 nhóm. */
-  size?: "form" | "confirm";
-  onDismiss: () => void;
-  children: ReactNode;
-}
-
-/**
- * Vỏ modal/bottom sheet cho biểu mẫu ngân sách và hộp xác nhận xoá theo cùng
- * pattern Khoản chi: mobile trượt từ đáy, từ sm:+ căn giữa màn hình. Overlay
- * tối mờ đóng khi click; Escape cũng đóng nhưng không đóng khi đang bận.
- */
-export function BudgetModalShell({
-  role = "dialog",
-  labelledBy,
-  describedBy,
-  busy = false,
-  size = "confirm",
-  onDismiss,
-  children,
-}: BudgetModalShellProps) {
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !busy) {
-        onDismiss();
-      }
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [busy, onDismiss]);
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-gutter-lg">
-      <div
-        aria-hidden="true"
-        onClick={() => {
-          if (!busy) onDismiss();
-        }}
-        className="animate-fade-in absolute inset-0 bg-black/30"
-      />
-      <div
-        role={role}
-        aria-modal="true"
-        aria-labelledby={labelledBy}
-        aria-describedby={describedBy}
-        className={`animate-sheet-up sm:animate-modal-in border-outline-variant bg-surface-container-lowest p-gutter-lg gap-gutter-md shadow-elevation-3 relative z-10 flex max-h-[90dvh] w-full flex-col overflow-y-auto rounded-t-2xl border sm:rounded-2xl ${
-          size === "form" ? "sm:max-w-2xl" : "sm:max-w-lg"
-        }`}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
 
 interface BudgetFormPanelProps {
   isEditing: boolean;
