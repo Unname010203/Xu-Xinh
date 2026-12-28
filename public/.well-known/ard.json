@@ -1,0 +1,23 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Xu Xinh",
+    "identifier": "xu-xinh.vercel.app",
+    "documentationUrl": "https://xu-xinh.vercel.app/llms.txt",
+    "logoUrl": "https://xu-xinh.vercel.app/logo/coin-64.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:xu-xinh.vercel.app:llms",
+      "displayName": "Xu Xinh — Tài liệu ứng dụng cho AI agent",
+      "type": "text/markdown",
+      "url": "https://xu-xinh.vercel.app/llms.txt",
+      "description": "Giới thiệu Xu Xinh, web quản lý chi tiêu và giáo dục tài chính cho sinh viên lưu dữ liệu trên trình duyệt, kèm danh sách các màn hình Tổng quan, Khoản chi, Ngân sách, Bài học và Cài đặt.",
+      "representativeQueries": [
+        "Xu Xinh là gì và dùng để làm gì?",
+        "Web quản lý chi tiêu cho sinh viên nào lưu dữ liệu trên trình duyệt?",
+        "Các màn hình của Xu Xinh gồm những gì?"
+      ]
+    }
+  ]
+}
