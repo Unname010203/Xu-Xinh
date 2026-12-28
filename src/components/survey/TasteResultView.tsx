@@ -25,7 +25,7 @@ export function TasteResultView({
     <section className="border-outline-variant bg-surface-container-lowest gap-gutter-lg p-gutter-lg sm:p-gutter-xl animate-fade-in shadow-elevation-2 flex flex-col rounded-2xl border">
       <div className="gap-gutter-xs flex flex-col items-center text-center">
         <Label size="md">Khẩu vị chi tiêu của bạn</Label>
-        <Display as="h2">{result.label}</Display>
+        <Display as="h1">{result.label}</Display>
         <Body className="text-pretty">{result.description}</Body>
       </div>
 

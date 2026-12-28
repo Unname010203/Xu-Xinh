@@ -347,6 +347,8 @@ export default function BudgetPage() {
           <label className="flex w-full items-center sm:w-auto">
             <span className="sr-only">Chọn tháng</span>
             <select
+              id="budget-month"
+              name="budget-month"
               value={month}
               onChange={handleMonthChange}
               aria-label="Chọn tháng"

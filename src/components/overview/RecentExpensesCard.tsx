@@ -29,7 +29,7 @@ export function RecentExpensesCard({
         </Title>
         <Link
           to="/expenses"
-          className="text-label-md text-primary focus-visible:ring-primary rounded-sm font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
+          className="text-label-md text-primary focus-visible:ring-primary inline-flex min-h-[44px] items-center rounded-sm font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
         >
           Xem tất cả
         </Link>

@@ -116,7 +116,7 @@ export function GeminiConnectCard({
                 href={API_KEY_HELP_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="text-label-md text-primary focus-visible:ring-primary gap-gutter-xs inline-flex min-h-8 items-center rounded-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                className="text-label-md text-primary focus-visible:ring-primary gap-gutter-xs inline-flex min-h-[44px] items-center rounded-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
                 Cách lấy khoá

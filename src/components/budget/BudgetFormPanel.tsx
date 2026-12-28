@@ -93,6 +93,8 @@ export function BudgetFormPanel({
             Tháng
           </span>
           <select
+            id="budget-form-month"
+            name="budget-month"
             value={month}
             onChange={(event) => onMonthChange(event.target.value)}
             disabled={submitting}
@@ -108,6 +110,7 @@ export function BudgetFormPanel({
 
         <InputField
           label="Tổng ngân sách (VNĐ)"
+          name="budget-total"
           variant="amount"
           type="text"
           inputMode="numeric"

@@ -37,6 +37,8 @@ export function ExpenseFilterBar({
           aria-hidden="true"
         />
         <input
+          id="expense-search"
+          name="expense-search"
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
@@ -48,6 +50,8 @@ export function ExpenseFilterBar({
       <label className="flex w-full items-center sm:w-auto">
         <span className="sr-only">Lọc theo tháng</span>
         <select
+          id="expense-month"
+          name="expense-month"
           value={monthFilter}
           onChange={onMonthChange}
           aria-label="Lọc theo tháng"
@@ -64,6 +68,8 @@ export function ExpenseFilterBar({
       <label className="flex w-full items-center sm:w-auto">
         <span className="sr-only">Lọc theo nhóm</span>
         <select
+          id="expense-group"
+          name="expense-group"
           value={categoryFilter}
           onChange={(event) =>
             onCategoryChange(
