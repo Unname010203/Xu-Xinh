@@ -1,0 +1,11 @@
+# Xu Xinh
+
+> Xu Xinh là web quản lý chi tiêu và giáo dục tài chính dành cho sinh viên: khảo sát khẩu vị chi tiêu, ghi khoản chi, đặt ngân sách theo tháng, dự báo chi tiêu và học bài tài chính cá nhân. Toàn bộ dữ liệu (hồ sơ khẩu vị, khoản chi, ngân sách, tiến độ học) chỉ được lưu trên trình duyệt của người dùng, không có máy chủ lưu trữ dữ liệu cá nhân.
+
+## Ứng dụng
+
+- [Tổng quan](https://xu-xinh.vercel.app/): màn hình chính tổng hợp tình hình chi tiêu trong tháng, dự báo chi tiêu và các khoản chi gần đây.
+- [Khoản chi](https://xu-xinh.vercel.app/expenses): ghi và tra cứu các khoản chi theo hạng mục, ngày và số tiền.
+- [Ngân sách](https://xu-xinh.vercel.app/budget): đặt và theo dõi ngân sách chi tiêu theo tháng cho từng hạng mục.
+- [Bài học](https://xu-xinh.vercel.app/lessons): thư viện bài học tài chính cá nhân kèm bài kiểm tra ngắn.
+- [Cài đặt](https://xu-xinh.vercel.app/settings): quản lý khẩu vị chi tiêu, kết nối AI Gemini và sao lưu hoặc xoá dữ liệu trên trình duyệt.

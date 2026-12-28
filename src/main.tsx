@@ -64,6 +64,15 @@ const router = createBrowserRouter([
       Component: (await import("./pages/TasteSurveyPage.tsx")).default,
     }),
   },
+  // Đường dẫn không khớp bất kỳ route nào: hiện trang 404 tiếng Việt thay vì
+  // màn hình lỗi mặc định của React Router.
+  {
+    path: "*",
+    HydrateFallback: RouteHydrateFallback,
+    lazy: async () => ({
+      Component: (await import("./pages/NotFoundPage.tsx")).default,
+    }),
+  },
 ]);
 
 createRoot(document.getElementById("root")!).render(

@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!robots\\.txt$|llms\\.txt$|\\.well-known/ard\\.json$).*)",
       "destination": "/index.html"
     }
   ]
