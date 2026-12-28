@@ -23,6 +23,7 @@ import {
   clearAllData,
   importBackupText,
 } from "../services/backupService.ts";
+import { validateGeminiKey } from "../services/geminiKeyValidation.ts";
 import {
   DEFAULT_TASTE_TYPE,
   TASTE_PROFILES,
@@ -35,6 +36,11 @@ import type { SpendingType } from "../utils/db.ts";
 // Trang Cài đặt theo Stitch (project 6161199684367079146): lưới 12 cột kiểu
 // bento, kết quả thao tác hiện bằng banner trên đầu trang.
 
+const GEMINI_KEY_INVALID_MESSAGE =
+  "Khoá không đúng hoặc đã hết hạn mức. Kiểm tra lại khoá rồi thử lưu.";
+const GEMINI_KEY_UNKNOWN_MESSAGE =
+  "Chưa kiểm tra được khoá (có thể do mất mạng). Kiểm tra kết nối rồi thử lại.";
+
 export default function SettingsPage() {
   const navigate = useNavigate();
   const [geminiInput, setGeminiInput] = useState("");
@@ -46,6 +52,7 @@ export default function SettingsPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checkingKey, setCheckingKey] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [aiEnabled, setAiEnabled] = useState(() => getAiSuggestionsEnabled());
   const [tasteType, setTasteType] = useState<SpendingType>(DEFAULT_TASTE_TYPE);
@@ -96,7 +103,8 @@ export default function SettingsPage() {
     setRememberKey(isKeyRemembered());
   }
 
-  function handleSaveGemini() {
+  async function handleSaveGemini() {
+    if (busy || checkingKey) return;
     const key = geminiInput.trim();
     if (!key) {
       setKeyError("Chưa nhập khoá API Gemini.");
@@ -110,25 +118,48 @@ export default function SettingsPage() {
       setMessage(null);
       return;
     }
-    const cleared = saveKey(key, rememberKey);
+
+    setCheckingKey(true);
     setKeyError(null);
-    setGeminiInput("");
-    syncKeyState();
-    if (!hasKey()) {
-      setMessage(null);
-      setError(
-        "Không lưu được khoá API. Hãy kiểm tra quyền lưu trữ của trình duyệt.",
+    setError(null);
+    setMessage(null);
+    try {
+      const result = await validateGeminiKey(key);
+
+      if (result.status === "invalid") {
+        setKeyError(GEMINI_KEY_INVALID_MESSAGE);
+        return;
+      }
+      if (result.status === "unknown") {
+        setKeyError(GEMINI_KEY_UNKNOWN_MESSAGE);
+        return;
+      }
+
+      const cleared = saveKey(key, rememberKey);
+      setKeyError(null);
+      setGeminiInput("");
+      syncKeyState();
+      if (!hasKey()) {
+        setMessage(null);
+        setError(
+          "Không lưu được khoá API. Hãy kiểm tra quyền lưu trữ của trình duyệt.",
+        );
+        return;
+      }
+      if (!cleared) {
+        setMessage(null);
+        setError("Không thể xóa hết bản lưu cũ trong trình duyệt.");
+        return;
+      }
+      setError(null);
+      setMessage(
+        isKeyRemembered()
+          ? "Đã bật Gemini và ghi nhớ khoá trên máy này."
+          : "Đã bật Gemini cho phiên mở trang này (không ghi nhớ trên máy).",
       );
-      return;
+    } finally {
+      setCheckingKey(false);
     }
-    setError(
-      cleared ? null : "Không thể xóa hết bản lưu cũ trong trình duyệt.",
-    );
-    setMessage(
-      isKeyRemembered()
-        ? "Đã bật Gemini và ghi nhớ khoá trên máy này."
-        : "Đã bật Gemini cho phiên mở trang này (không ghi nhớ trên máy).",
-    );
   }
 
   function handleClearGemini() {
@@ -266,6 +297,7 @@ export default function SettingsPage() {
               hasGemini={hasGemini}
               keyError={keyError}
               busy={busy}
+              checking={checkingKey}
               onInputChange={(value) => {
                 setGeminiInput(value);
                 setKeyError(null);
