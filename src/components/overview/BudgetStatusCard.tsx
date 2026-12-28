@@ -68,7 +68,7 @@ export function BudgetStatusCard({
   return (
     <article
       aria-labelledby="overview-budget-title"
-      className={cn(CARD_BASE, "gap-gutter-sm flex-1")}
+      className={cn(CARD_BASE, "gap-gutter-sm col-span-12 order-3 flex-1")}
     >
       <Title as="h2" size="md" id="overview-budget-title">
         Trạng thái ngân sách

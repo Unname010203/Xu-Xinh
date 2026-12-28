@@ -32,7 +32,7 @@ export function TotalSpendCard({
   return (
     <article
       aria-labelledby="overview-total-title"
-      className="bg-primary from-primary-start to-primary-end text-on-primary p-gutter-lg gap-gutter-lg shadow-elevation-3-orange relative col-span-12 flex flex-col justify-between overflow-hidden rounded-2xl bg-linear-to-br lg:col-span-7"
+      className="bg-primary from-primary-start to-primary-end text-on-primary p-gutter-lg gap-gutter-lg shadow-elevation-3-orange relative col-span-12 order-1 flex flex-col overflow-hidden rounded-2xl bg-linear-to-br"
     >
       <div
         aria-hidden="true"
@@ -54,7 +54,19 @@ export function TotalSpendCard({
               : "Tổng chi tháng này"}
           </h2>
           <p className="text-display-lg-mobile sm:text-display-lg font-bold tracking-tight tabular-nums">
-            {formatVnd(animatedUsed)}
+            {/* Giữ sẵn bề rộng theo số cuối để phần đếm tăng không đẩy
+                cụm ngân sách bên cạnh sang ngang trong lúc chạy. */}
+            <span className="inline-grid">
+              <span
+                className="invisible col-start-1 row-start-1"
+                aria-hidden="true"
+              >
+                {formatVnd(used)}
+              </span>
+              <span className="col-start-1 row-start-1">
+                {formatVnd(animatedUsed)}
+              </span>
+            </span>
             {budget ? (
               <span className="text-title-lg block font-medium opacity-80 sm:ml-2 sm:inline">
                 {" "}

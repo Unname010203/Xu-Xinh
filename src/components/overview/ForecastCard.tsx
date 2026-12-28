@@ -79,7 +79,7 @@ export function ForecastCard({
   return (
     <article
       aria-labelledby="overview-forecast-title"
-      className={cn(CARD_BASE, "gap-gutter-md flex-1")}
+      className={cn(CARD_BASE, "gap-gutter-md col-span-12 order-2 flex-1")}
     >
       <div className="gap-gutter-md flex items-start justify-between">
         <div className="gap-gutter-xs flex min-w-0 flex-col">

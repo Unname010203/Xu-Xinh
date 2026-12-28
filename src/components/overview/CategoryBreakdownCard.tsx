@@ -47,7 +47,7 @@ export function CategoryBreakdownCard({
   return (
     <article
       aria-labelledby="overview-chart-title"
-      className={cn(CARD_BASE, "gap-gutter-lg col-span-12 xl:col-span-6")}
+      className={cn(CARD_BASE, "gap-gutter-lg col-span-12 order-5 xl:col-span-6")}
     >
       <header className="gap-gutter-xs flex flex-col">
         <Label size="md" tone="muted" className="tracking-[0.06em] uppercase">
