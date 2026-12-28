@@ -3,7 +3,7 @@ import type { LessonRecommendation } from "../../services/lessonService.ts";
 import { TASTE_PROFILES } from "../../services/tasteService.ts";
 import type { SpendingType } from "../../utils/db.ts";
 import { LessonAiStatus } from "../LessonAiStatus.tsx";
-import { Body, Button, Label, Title } from "../ui/index.ts";
+import { Button, Label, Title } from "../ui/index.ts";
 import { TOPIC_ICONS, lessonTopic } from "./lessonHelpers.ts";
 
 interface PriorityLessonBannerProps {
@@ -54,9 +54,17 @@ export function PriorityLessonBanner({
           {topic}
         </span>
       </div>
-      <Body tone="default">{ai?.reason ?? lesson.summary}</Body>
-      {ai?.evidence && <Body>Câu trả lời của bạn · {ai.evidence}</Body>}
-      <LessonAiStatus pending={pending} failed={failed} retry={retry} />
+      <div className="gap-gutter-xs flex flex-col">
+        <p className="text-body-md max-w-none font-normal text-on-surface">
+          {ai?.reason ?? lesson.summary}
+        </p>
+        {ai?.evidence && (
+          <p className="text-body-md max-w-none font-normal text-on-surface-variant">
+            Câu trả lời của bạn · {ai.evidence}
+          </p>
+        )}
+        <LessonAiStatus pending={pending} failed={failed} retry={retry} />
+      </div>
       <div className="gap-gutter-sm flex flex-wrap items-center justify-between">
         <div className="text-label-md text-on-primary-soft gap-gutter-xs flex flex-wrap items-center font-medium">
           <span>
