@@ -28,18 +28,30 @@ export function DeleteBudgetDialog({
       describedBy="delete-budget-description"
       busy={deleting}
       onDismiss={onCancel}
+      header={
+        <header className="gap-gutter-sm flex items-center">
+          <span
+            className="bg-error-container text-on-error-container inline-flex size-10 shrink-0 items-center justify-center rounded-full"
+            aria-hidden="true"
+          >
+            <Trash2 className="size-5 shrink-0" />
+          </span>
+          <Title as="h2" size="lg" id="delete-budget-title">
+            Xoá ngân sách tháng {monthLabel}?
+          </Title>
+        </header>
+      }
+      footer={
+        <footer className="gap-gutter-sm flex items-center justify-end">
+          <Button variant="secondary" onClick={onCancel} disabled={deleting}>
+            Huỷ
+          </Button>
+          <Button variant="destructive" onClick={onConfirm} disabled={deleting}>
+            {deleting ? "Đang xoá..." : "Xoá"}
+          </Button>
+        </footer>
+      }
     >
-      <header className="gap-gutter-sm flex items-center">
-        <span
-          className="bg-error-container text-on-error-container inline-flex size-10 shrink-0 items-center justify-center rounded-full"
-          aria-hidden="true"
-        >
-          <Trash2 className="size-5 shrink-0" />
-        </span>
-        <Title as="h2" size="lg" id="delete-budget-title">
-          Xoá ngân sách tháng {monthLabel}?
-        </Title>
-      </header>
       <Body id="delete-budget-description">
         Toàn bộ hạn mức ngân sách của tháng này sẽ bị xoá và không thể hoàn tác.
       </Body>
@@ -64,14 +76,6 @@ export function DeleteBudgetDialog({
           {errorMessage}
         </div>
       )}
-      <footer className="gap-gutter-sm flex items-center justify-end">
-        <Button variant="secondary" onClick={onCancel} disabled={deleting}>
-          Huỷ
-        </Button>
-        <Button variant="destructive" onClick={onConfirm} disabled={deleting}>
-          {deleting ? "Đang xoá..." : "Xoá"}
-        </Button>
-      </footer>
     </BudgetModalShell>
   );
 }
