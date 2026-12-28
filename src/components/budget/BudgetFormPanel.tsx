@@ -69,19 +69,35 @@ export function BudgetFormPanel({
       busy={submitting}
       size="form"
       onDismiss={onClose}
+      header={
+        <header className="gap-gutter-sm flex items-center justify-between">
+          <Title as="h2" size="lg" id="budget-form-title">
+            {isEditing ? "Sửa ngân sách" : "Đặt ngân sách"}
+          </Title>
+          <IconButton
+            icon={X}
+            label="Đóng biểu mẫu"
+            onClick={onClose}
+            disabled={submitting}
+          />
+        </header>
+      }
+      footer={
+        <footer className="gap-gutter-sm flex flex-wrap items-center justify-end">
+          <Button variant="secondary" onClick={onClose} disabled={submitting}>
+            Huỷ
+          </Button>
+          <Button
+            type="submit"
+            form="budget-form-panel"
+            disabled={submitting}
+            showArrow
+          >
+            {submitting ? "Đang lưu..." : "Lưu"}
+          </Button>
+        </footer>
+      }
     >
-      <header className="gap-gutter-sm flex items-center justify-between">
-        <Title as="h2" size="lg" id="budget-form-title">
-          {isEditing ? "Sửa ngân sách" : "Đặt ngân sách"}
-        </Title>
-        <IconButton
-          icon={X}
-          label="Đóng biểu mẫu"
-          onClick={onClose}
-          disabled={submitting}
-        />
-      </header>
-
       <form
         id="budget-form-panel"
         onSubmit={onSubmit}
@@ -231,15 +247,6 @@ export function BudgetFormPanel({
             {errorMessage}
           </div>
         )}
-
-        <footer className="gap-gutter-sm border-outline-variant pt-gutter-md flex flex-wrap items-center justify-end border-t">
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            Huỷ
-          </Button>
-          <Button type="submit" disabled={submitting} showArrow>
-            {submitting ? "Đang lưu..." : "Lưu"}
-          </Button>
-        </footer>
       </form>
     </BudgetModalShell>
   );
