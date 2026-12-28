@@ -335,14 +335,14 @@ export default function LessonsPage() {
             />
           )}
 
-          <section
-            aria-labelledby="lesson-references-title"
-            className="border-outline-variant bg-surface-container-lowest p-gutter-lg gap-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border"
-          >
-            <Title as="h2" size="lg" id="lesson-references-title">
-              Tài liệu tham khảo
-            </Title>
-            {LESSON_REFERENCES.length > 0 ? (
+          {LESSON_REFERENCES.length > 0 && (
+            <section
+              aria-labelledby="lesson-references-title"
+              className="border-outline-variant bg-surface-container-lowest p-gutter-lg gap-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border"
+            >
+              <Title as="h2" size="lg" id="lesson-references-title">
+                Tài liệu tham khảo
+              </Title>
               <ul className="gap-gutter-sm flex flex-col">
                 {LESSON_REFERENCES.map((reference, index) => (
                   <li key={`${reference.title ?? "tai-lieu"}-${index}`}>
@@ -350,10 +350,8 @@ export default function LessonsPage() {
                   </li>
                 ))}
               </ul>
-            ) : (
-              <Body>Chưa có tài liệu nào</Body>
-            )}
-          </section>
+            </section>
+          )}
         </>
       )}
     </section>

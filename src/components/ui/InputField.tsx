@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
-import { CircleDollarSign, Search, type LucideIcon } from "lucide-react";
+import { Search, type LucideIcon } from "lucide-react";
 import { cn } from "./cn";
 
 export type InputFieldVariant =
@@ -35,7 +35,7 @@ export interface InputFieldProps extends Omit<
    * ô nhập chuyển sang trạng thái lỗi. Truyền `null` để ẩn thông báo.
    */
   error?: ReactNode;
-  /** Icon dẫn đầu; mặc định `Search` cho `icon`, `CircleDollarSign` cho `amount`. */
+  /** Icon dẫn đầu; mặc định `Search` cho `icon`. `amount` dùng hậu tố "đ". */
   icon?: LucideIcon;
   /** Lớp CSS cho `<label>` bọc ngoài. */
   containerClassName?: string;
@@ -78,13 +78,8 @@ export function InputField({
   const hasHint =
     !isError && resolvedHint !== null && resolvedHint !== undefined;
 
-  const LeadingIcon =
-    icon ??
-    (variant === "icon"
-      ? Search
-      : variant === "amount"
-        ? CircleDollarSign
-        : undefined);
+  const LeadingIcon = icon ?? (variant === "icon" ? Search : undefined);
+  const showAmountSuffix = variant === "amount";
 
   const resolvedType = type ?? (variant === "icon" ? "search" : "text");
   const resolvedInputMode =
@@ -96,11 +91,7 @@ export function InputField({
     ariaDescribedBy ??
     (hasErrorMessage ? errorId : hasHint ? hintId : undefined);
 
-  const iconColorClass = isError
-    ? "text-error"
-    : variant === "amount"
-      ? "text-primary"
-      : "text-on-surface-variant";
+  const iconColorClass = isError ? "text-error" : "text-on-surface-variant";
 
   const stateClasses = isDisabled
     ? "cursor-not-allowed border border-outline-variant bg-surface-container-low text-on-surface-variant"
@@ -120,7 +111,11 @@ export function InputField({
       aria-describedby={describedBy}
       className={cn(
         "py-gutter-sm text-body-md min-h-11 w-full rounded-lg font-normal",
-        LeadingIcon ? "pr-gutter-md pl-11" : "px-gutter-md",
+        LeadingIcon
+          ? "pr-gutter-md pl-11"
+          : showAmountSuffix
+            ? "pr-9 pl-gutter-md"
+            : "px-gutter-md",
         stateClasses,
         variant === "amount" && !isError && "tabular-nums",
         className,
@@ -141,16 +136,29 @@ export function InputField({
       >
         {label}
       </span>
-      {LeadingIcon ? (
+      {LeadingIcon || showAmountSuffix ? (
         <div className="relative flex items-center">
-          <LeadingIcon
-            className={cn(
-              "left-gutter-md pointer-events-none absolute size-5 shrink-0",
-              iconColorClass,
-            )}
-            aria-hidden="true"
-          />
+          {LeadingIcon && (
+            <LeadingIcon
+              className={cn(
+                "left-gutter-md pointer-events-none absolute size-5 shrink-0",
+                iconColorClass,
+              )}
+              aria-hidden="true"
+            />
+          )}
           {inputElement}
+          {showAmountSuffix && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "right-gutter-md text-body-md pointer-events-none absolute font-normal",
+                iconColorClass,
+              )}
+            >
+              đ
+            </span>
+          )}
         </div>
       ) : (
         inputElement

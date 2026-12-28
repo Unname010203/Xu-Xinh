@@ -41,7 +41,7 @@ export function Toggle({
         }
       }}
       className={cn(
-        "focus-visible:ring-primary relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+        "focus-visible:ring-primary relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
         checked
           ? "bg-primary from-primary-start to-primary-end bg-linear-to-r"
           : "bg-surface-container-high",

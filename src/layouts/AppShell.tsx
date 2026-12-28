@@ -118,9 +118,9 @@ export default function AppShell() {
             </NavLink>
           </header>
 
-          <div className="py-gutter-lg sm:px-page-margin md:pb-gutter-lg px-4 pb-28">
+          <main className="py-gutter-lg sm:px-page-margin md:pb-gutter-lg px-4 pb-28">
             <Outlet />
-          </div>
+          </main>
         </div>
       </div>
 
