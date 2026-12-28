@@ -27,7 +27,7 @@ export function CategoryWarningsSection({
   return (
     <section
       aria-labelledby="overview-warnings-title"
-      className="gap-gutter-md col-span-12 flex flex-col"
+      className="gap-gutter-md col-span-12 order-4 flex flex-col"
     >
       <div className="gap-gutter-xs flex flex-col">
         <Title as="h2" id="overview-warnings-title">

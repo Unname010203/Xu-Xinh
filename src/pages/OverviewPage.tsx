@@ -142,21 +142,36 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
     .slice(0, 5);
 
   return (
-    <div className="gap-gutter-lg grid grid-cols-12 items-stretch">
+    <div className="gap-gutter-lg grid grid-cols-12">
       <MonthlyBudgetAlert usage={usage} />
 
-      <TotalSpendCard
-        used={used}
-        budget={budget}
-        hasSavings={Boolean(usage?.savings)}
-        hasBudgetProgress={hasBudgetProgress}
-        displayPercent={displayPercent}
-        clampedPercent={clampedPercent}
-        remainingText={remainingText}
-        thresholdPercent={budgetStatus?.thresholdPercent ?? null}
-      />
+      {/* Khi Dự báo có biểu đồ tích luỹ (cao hơn), đặt Trạng thái ngân sách
+          dưới Tổng chi để hai cột cân chiều cao; lúc chưa có biểu đồ thì giữ
+          cạnh Dự báo. Dùng `contents` dưới lg để mobile giữ nguyên thứ tự cũ. */}
+      <div className="contents lg:col-span-7 lg:flex lg:flex-col lg:gap-gutter-lg">
+        <TotalSpendCard
+          used={used}
+          budget={budget}
+          hasSavings={Boolean(usage?.savings)}
+          hasBudgetProgress={hasBudgetProgress}
+          displayPercent={displayPercent}
+          clampedPercent={clampedPercent}
+          remainingText={remainingText}
+          thresholdPercent={budgetStatus?.thresholdPercent ?? null}
+        />
 
-      <div className="gap-gutter-lg col-span-12 flex flex-col lg:col-span-5">
+        {hasCumulativeChart && (
+          <BudgetStatusCard
+            activeBudgetStatus={activeBudgetStatus}
+            hasBudgetProgress={hasBudgetProgress}
+            displayPercent={displayPercent}
+            used={used}
+            budget={budget}
+          />
+        )}
+      </div>
+
+      <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:gap-gutter-lg">
         <ForecastCard
           total={total}
           monthNumber={monthNumber}
@@ -169,13 +184,15 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
           cumulativeTicks={cumulativeTicks}
         />
 
-        <BudgetStatusCard
-          activeBudgetStatus={activeBudgetStatus}
-          hasBudgetProgress={hasBudgetProgress}
-          displayPercent={displayPercent}
-          used={used}
-          budget={budget}
-        />
+        {!hasCumulativeChart && (
+          <BudgetStatusCard
+            activeBudgetStatus={activeBudgetStatus}
+            hasBudgetProgress={hasBudgetProgress}
+            displayPercent={displayPercent}
+            used={used}
+            budget={budget}
+          />
+        )}
       </div>
 
       <CategoryWarningsSection warnings={warnings} />

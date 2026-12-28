@@ -20,7 +20,7 @@ export function RecentExpensesCard({
       aria-labelledby="overview-recent-title"
       className={cn(
         CARD_BASE,
-        "gap-gutter-md col-span-12 h-full xl:col-span-6",
+        "gap-gutter-md col-span-12 order-6 h-full xl:col-span-6",
       )}
     >
       <header className="gap-gutter-sm border-outline-variant pb-gutter-xs flex items-center justify-between border-b">

@@ -59,6 +59,19 @@ function Brand() {
   );
 }
 
+function LoadingScreen() {
+  return (
+    <div className="bg-background text-on-surface grid min-h-screen place-items-center font-sans">
+      <div className="gap-gutter-sm flex flex-col items-center">
+        <LogoMark className="size-12" />
+        <span className="text-body-md text-on-surface-variant">
+          Đang tải...
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function AppShell() {
   // Cổng vào lần đầu: chưa có profile (chưa làm khảo sát và chưa bỏ qua)
   // thì đẩy sang /welcome (bước 1/2 kết nối AI) trước khi vào khảo sát.
@@ -66,16 +79,9 @@ export default function AppShell() {
   // hướng kế tiếp sẽ quay lại chào mừng như lần đầu.
   const profile = useLiveQuery(() => getSavedProfile());
   if (profile === undefined) {
-    return (
-      <div className="bg-background text-on-surface grid min-h-screen place-items-center font-sans">
-        <div className="gap-gutter-sm flex flex-col items-center">
-          <LogoMark className="size-12" />
-          <span className="text-body-md text-on-surface-variant">
-            Đang tải...
-          </span>
-        </div>
-      </div>
-    );
+    // Màn hình chờ là component riêng để React unmount hẳn thay vì tái sử
+    // dụng node div căn giữa làm khung shell (tránh CLS lớn khi tải xong).
+    return <LoadingScreen />;
   }
   if (profile === null) {
     return <Navigate to="/welcome" replace />;
