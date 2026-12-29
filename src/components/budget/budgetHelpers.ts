@@ -3,6 +3,7 @@ import {
   type Category,
   type CategoryGroup,
 } from "../../utils/db.ts";
+import { parseVndAmountInput } from "../../utils/amountInput.ts";
 import { MONTH_PATTERN, formatVnd } from "../../utils/format.ts";
 
 export const BUCKET_COLORS = [
@@ -31,8 +32,6 @@ export const MONTH_SELECT_CLASSES =
 
 export const TOTAL_BUDGET_ERROR =
   "Vui lòng nhập tổng ngân sách hợp lệ lớn hơn 0đ.";
-
-const INTEGER_PATTERN = /^-?\d+$/;
 
 export type FieldErrors = Partial<Record<"total" | Category, string>>;
 
@@ -82,25 +81,17 @@ export function groupOverTotalMessage(groupTotal: number): string {
   return `Tổng ngân sách các nhóm (${formatVnd(groupTotal)}) đang lớn hơn tổng ngân sách tháng. Vui lòng điều chỉnh lại hạn mức từng nhóm.`;
 }
 
-// Chuỗi rỗng = bỏ trống (không đặt hạn mức cho nhóm). Chuỗi khác chuyển sang
-// số nguyên để budgetSchema kiểm tra tiếp (số âm...); chuỗi không phải số
-// nguyên báo cùng câu với nonNegativeAmountSchema để tránh thông báo mặc định
-// tiếng Anh của zod.
+// Chuỗi rỗng = bỏ trống (không đặt hạn mức cho nhóm). Chuỗi khác parse theo
+// định dạng Việt Nam ("3.000.000", "3.000.000,00") rồi chuyển sang số nguyên
+// để budgetSchema kiểm tra tiếp (số âm...); chuỗi không phải số nguyên báo
+// cùng câu với nonNegativeAmountSchema để tránh thông báo mặc định của zod.
 export function parseOptionalAmount(raw: string): ParsedAmountField {
-  const trimmed = raw
-    .trim()
-    .replace(/^([0-9]{1,3})(?:\.[0-9]{3})+$/, (value) =>
-      value.replaceAll(".", ""),
-    );
-  if (trimmed === "") return { value: null };
-  if (!INTEGER_PATTERN.test(trimmed)) {
+  const parsed = parseVndAmountInput(raw);
+  if (parsed === "") return { value: null };
+  if (typeof parsed !== "number" || !Number.isSafeInteger(parsed)) {
     return { value: null, error: "Số tiền phải là số nguyên (đơn vị đồng)" };
   }
-  const value = Number(trimmed);
-  if (!Number.isSafeInteger(value)) {
-    return { value: null, error: "Số tiền phải là số nguyên (đơn vị đồng)" };
-  }
-  return { value };
+  return { value: parsed };
 }
 
 // Hai ô mỗi hàng. Nếu số ô lẻ, xếp ba ô cuối cùng một hàng khi đủ rộng.

@@ -83,14 +83,22 @@ describe("getBudgetStatus", () => {
   );
 
   it.each(THRESHOLD_CASES)(
-    "$tasteType: đúng 100% ($atLimit) -> safe",
+    "$tasteType: đúng 100% ($atLimit), mặc định alerts -> warning",
     ({ tasteType, atLimit }) => {
       const result = getBudgetStatus(atLimit, LIMIT, tasteType);
 
-      expect(result.status).toBe("safe");
-      expect(result.label).toBe("An toàn");
+      expect(result.status).toBe("warning");
+      expect(result.label).toBe("Sắp vượt");
       expect(result.ratio).toBe(1);
       expect(result.spentPercent).toBe(100);
+    },
+  );
+
+  it.each(THRESHOLD_CASES)(
+    "$tasteType: vượt ngưỡng nhưng chưa đến hạn mức, mặc định -> warning (lỗi 02)",
+    ({ tasteType, thresholdPercent }) => {
+      const spent = (LIMIT * (thresholdPercent + 5)) / 100;
+      expect(getBudgetStatus(spent, LIMIT, tasteType).status).toBe("warning");
     },
   );
 
@@ -266,18 +274,18 @@ describe("categoryBudgetStatus", () => {
     expect(entries.map((entry) => entry.category)).toEqual([...CATEGORIES]);
   });
 
-  it("nhóm vừa đủ hạn mức vẫn an toàn", () => {
+  it("nhóm vừa đủ hạn mức -> Sắp vượt với mặc định alerts", () => {
     const entries = categoryBudgetStatus(EXPENSES, BUDGET, "balanced");
     const housing = findCategory(entries, "Nhà ở & Tiện ích");
     expect(housing.spent).toBe(3_000_000);
     expect(housing.limit).toBe(3_000_000);
-    expect(housing.status.status).toBe("safe");
-    expect(housing.status.label).toBe("An toàn");
+    expect(housing.status.status).toBe("warning");
+    expect(housing.status.label).toBe("Sắp vượt");
   });
 
   it.each([
-    [4_999_999, "An toàn"],
-    [5_000_000, "An toàn"],
+    [4_999_999, "Sắp vượt"],
+    [5_000_000, "Sắp vượt"],
     [5_000_001, "Đã vượt"],
   ] as const)("hạn mức 5 triệu, chi %i -> %s", (spent, label) => {
     expect(getBudgetStatus(spent, 5_000_000, "balanced").label).toBe(label);
@@ -310,7 +318,7 @@ describe("categoryBudgetStatus", () => {
     const savings = findCategory(entries, category);
     expect(savings.spent).toBe(5_400_000);
     expect(savings.status.spentPercent).toBeCloseTo(90);
-    expect(savings.status.label).toBe("An toàn");
+    expect(savings.status.label).toBe("Sắp vượt");
     expect(totalSpending(expenses, budget.month)).toBe(5_100_000);
   });
 

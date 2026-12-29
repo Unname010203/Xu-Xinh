@@ -54,6 +54,7 @@ import {
   formatVnd,
   todayIso,
 } from "../utils/format.ts";
+import { parseVndAmountInput } from "../utils/amountInput.ts";
 import { normalizeDescriptionKey } from "../utils/normalizeDescription.ts";
 import { readTabCache, writeTabCache } from "../utils/tabCache.ts";
 
@@ -118,7 +119,7 @@ export default function ExpensesPage() {
       months,
       usage: budget
         ? usageFromTotals(
-            sumByCategory(expenses, budget.month, "budget"),
+            sumByCategory(expenses, budget.month, "budget", new Date()),
             budget,
           )
         : null,
@@ -257,10 +258,10 @@ export default function ExpensesPage() {
     setToastMessage(null);
 
     // Validate bằng đúng schema của service trước để hiển thị lỗi theo từng ô.
-    // Số tiền giữ nguyên chuỗi người dùng nhập; expenseInputSchema tự ép kiểu.
+    // Parse định dạng Việt Nam ("50.000", "50.000,00") và giữ dấu âm để báo lỗi.
     const parsed = expenseInputSchema.safeParse({
       description,
-      amount,
+      amount: parseVndAmountInput(amount),
       date,
       isFixed,
     });

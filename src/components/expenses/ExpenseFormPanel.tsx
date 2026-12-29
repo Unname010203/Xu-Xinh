@@ -145,11 +145,16 @@ export function ExpenseFormPanel({
             type="text"
             inputMode="numeric"
             value={amount}
-            onChange={(event) =>
-              // Chỉ giữ chữ số để người dùng gõ "45.000" hay "45,000" đều
-              // thành 45000 (expenseInputSchema coerce chuỗi số nguyên).
-              onAmountChange(event.target.value.replace(/\D/g, ""))
-            }
+            onChange={(event) => {
+              // Giữ dấu phân cách để "50.000,00" không bị nhân 100 lần, và chỉ
+              // giữ dấu trừ ở đầu chuỗi để số âm không tự đổi thành số dương
+              // mà báo lỗi ở schema khi lưu.
+              const value = event.target.value;
+              const digits = value.replace(/[^\d.,]/g, "");
+              onAmountChange(
+                value.trimStart().startsWith("-") ? `-${digits}` : digits,
+              );
+            }}
             placeholder="Ví dụ: 35000"
             hint={null}
             error={fieldErrors.amount ?? null}

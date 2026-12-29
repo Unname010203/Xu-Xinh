@@ -5,6 +5,7 @@ import {
   daysInMonth,
   forecastMonth,
   isCountedInTotals,
+  isFutureInCurrentMonth,
   monthOf,
   spendingFromTotals,
   sumByCategory,
@@ -117,6 +118,36 @@ describe("sumByCategory", () => {
     expect(sums["Tiết kiệm & Đầu tư"]).toBe(0);
     expect(sums["Thanh toán nợ / Trả sau"]).toBe(0);
     expect(sums["Nhà ở & Tiện ích"]).toBe(0);
+  });
+
+  it("có today: bỏ khoản ngày tương lai của tháng hiện tại khỏi số đã chi (lỗi 04)", () => {
+    const expenses: ExpenseLike[] = [
+      makeExpense(100_000, "2026-12-02"),
+      makeExpense(50_000, "2026-12-20"),
+      makeExpense(70_000, "2026-12-19"),
+    ];
+
+    const sums = sumByCategory(expenses, "2026-12", "spending", TODAY);
+    expect(sums["Ăn uống & Nhu yếu phẩm"]).toBe(170_000);
+    expect(totalSpending(expenses, "2026-12", TODAY)).toBe(170_000);
+    // Không truyền today -> giữ nguyên cách tính cũ (cộng cả ngày 20).
+    expect(totalSpending(expenses, "2026-12")).toBe(220_000);
+  });
+
+  it("có today nhưng tháng đã qua: vẫn cộng toàn bộ tháng", () => {
+    const expenses: ExpenseLike[] = [
+      makeExpense(100_000, "2026-11-02"),
+      makeExpense(50_000, "2026-11-28"),
+    ];
+
+    expect(totalSpending(expenses, "2026-11", TODAY)).toBe(150_000);
+  });
+
+  it("isFutureInCurrentMonth: chỉ đúng với ngày tương lai trong tháng hiện tại", () => {
+    expect(isFutureInCurrentMonth("2026-12-20", "2026-12", TODAY)).toBe(true);
+    expect(isFutureInCurrentMonth("2026-12-19", "2026-12", TODAY)).toBe(false);
+    expect(isFutureInCurrentMonth("2027-01-05", "2027-01", TODAY)).toBe(false);
+    expect(isFutureInCurrentMonth("2026-11-28", "2026-11", TODAY)).toBe(false);
   });
 
   it("totalSpending bằng tổng các giá trị của sumByCategory", () => {
@@ -256,6 +287,23 @@ describe("forecastMonth", () => {
     const expenses: ExpenseLike[] = [makeExpense(10_000, "2026-12-01")];
     const result = forecastMonth(expenses, "2026-12", new Date(2026, 11, 3));
     expect(result.forecastedTotal).toBe(103_333);
+  });
+
+  it("tháng hiện tại: khoản ngày tương lai không vào cố định/linh hoạt/dự báo (lỗi 04)", () => {
+    const expenses: ExpenseLike[] = [
+      makeExpense(2_000_000, "2026-12-01", "Nhà ở & Tiện ích", true),
+      makeExpense(500_000, "2026-12-05", "Ăn uống & Nhu yếu phẩm"),
+      // Ngày tương lai (sau 19/12): chưa xảy ra nên không được cộng vào.
+      makeExpense(900_000, "2026-12-25", "Ăn uống & Nhu yếu phẩm"),
+      makeExpense(700_000, "2026-12-28", "Nhà ở & Tiện ích", true),
+    ];
+
+    const result = forecastMonth(expenses, "2026-12", TODAY);
+    expect(result.fixedTotal).toBe(2_000_000);
+    expect(result.flexibleUsed).toBe(500_000);
+    expect(result.forecastedTotal).toBe(
+      2_000_000 + Math.round((500_000 / 19) * 31),
+    );
   });
 
   it("chỉ có khoản cố định -> dự báo = fixedTotal", () => {

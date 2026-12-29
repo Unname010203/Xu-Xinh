@@ -32,12 +32,13 @@ const STATUS_LABELS: Record<BudgetStatus, string> = {
 };
 
 // Ngưỡng cảnh báo lấy theo khẩu vị: 90 (tiết kiệm) / 80 (cân bằng) /
-// 70 (thoải mái) phần trăm.
+// 70 (thoải mái) phần trăm. Mặc định là "alerts" — đạt ngưỡng trở lên (kể cả
+// đúng 100%) là "Sắp vượt", tránh quên truyền mode mà báo "An toàn" sai.
 export function getBudgetStatus(
   spent: number,
   limit: number | null | undefined,
   tasteType: SpendingType,
-  mode: "balance" | "alerts" = "balance",
+  mode: "balance" | "alerts" = "alerts",
 ): BudgetStatusResult {
   const thresholdPercent = TASTE_PROFILES[tasteType].warningThresholdPercent;
 
@@ -59,7 +60,7 @@ export function getBudgetStatus(
     safeSpent > limit
       ? "exceeded"
       : mode === "alerts" &&
-          safeSpent < limit &&
+          safeSpent <= limit &&
           spentPercent >= thresholdPercent
         ? "warning"
         : "safe";
@@ -101,7 +102,7 @@ export function categoryBudgetStatus(
   expenses: readonly ExpenseLike[],
   budget: Budget,
   tasteType: SpendingType,
-  mode: "balance" | "alerts" = "balance",
+  mode: "balance" | "alerts" = "alerts",
 ): CategoryBudgetStatus[] {
   const sums = sumByCategory(expenses, budget.month, "budget");
   return categoryStatusFromTotals(sums, budget, tasteType, mode);
@@ -111,7 +112,7 @@ export function categoryStatusFromTotals(
   sums: CategoryTotals,
   budget: Budget,
   tasteType: SpendingType,
-  mode: "balance" | "alerts" = "balance",
+  mode: "balance" | "alerts" = "alerts",
 ): CategoryBudgetStatus[] {
   return CATEGORIES.map((category) => {
     const spent = sums[category];

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildMonthOptions,
   groupOverTotalMessage,
+  parseOptionalAmount,
   sumCategoryLimits,
 } from "./budgetHelpers.ts";
 
@@ -49,6 +50,38 @@ describe("sumCategoryLimits", () => {
   it("trả 0 khi chưa có hạn mức nhóm nào", () => {
     expect(sumCategoryLimits({})).toBe(0);
   });
+});
+
+describe("parseOptionalAmount", () => {
+  it("chuỗi rỗng -> value null không lỗi (bỏ trống hạn mức nhóm)", () => {
+    expect(parseOptionalAmount("")).toEqual({ value: null });
+    expect(parseOptionalAmount("   ")).toEqual({ value: null });
+  });
+
+  it.each([
+    { input: "3000000", expected: 3000000 },
+    { input: "3.000.000", expected: 3000000 },
+    // Cùng định dạng với form khoản chi: "3.000.000,00" là 3 triệu, không lỗi.
+    { input: "3.000.000,00", expected: 3000000 },
+    { input: "3,000,000", expected: 3000000 },
+  ])("$input -> $expected", ({ input, expected }) => {
+    expect(parseOptionalAmount(input)).toEqual({ value: expected });
+  });
+
+  it("số âm giữ nguyên giá trị âm để budgetSchema chặn tiếp", () => {
+    expect(parseOptionalAmount("-500000")).toEqual({ value: -500000 });
+    expect(parseOptionalAmount("-500.000")).toEqual({ value: -500000 });
+  });
+
+  it.each(["50.000,50", "abc", "12.34.567"])(
+    "không phải số nguyên (%j) -> lỗi số nguyên",
+    (input) => {
+      expect(parseOptionalAmount(input)).toEqual({
+        value: null,
+        error: "Số tiền phải là số nguyên (đơn vị đồng)",
+      });
+    },
+  );
 });
 
 describe("groupOverTotalMessage", () => {

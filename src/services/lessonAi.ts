@@ -8,6 +8,7 @@ import {
 import { getBudgetStatus } from "./budgetService.ts";
 import {
   isCountedInTotals,
+  isFutureInCurrentMonth,
   spendingFromTotals,
   sumByCategory,
   type ExpenseLike,
@@ -40,7 +41,9 @@ export function lessonContext(
   budget: Budget | null,
   expenses: readonly ExpenseLike[],
 ) {
-  const totals = sumByCategory(expenses, month, "budget");
+  // Cùng cách tính "đã chi" với Tổng quan/Ngân sách: bỏ khoản ngày tương lai.
+  const today = new Date();
+  const totals = sumByCategory(expenses, month, "budget", today);
   const spending = spendingFromTotals(totals);
   const savings = totals["Tiết kiệm & Đầu tư"];
   const counts = new Map<Category, number>();
@@ -48,6 +51,7 @@ export function lessonContext(
   for (const expense of expenses) {
     if (!expense.date.startsWith(month) || !isCountedInTotals(expense.category))
       continue;
+    if (isFutureInCurrentMonth(expense.date, month, today)) continue;
     counts.set(expense.category, (counts.get(expense.category) ?? 0) + 1);
     if (expense.isFixed) fixed += expense.amount;
   }

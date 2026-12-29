@@ -60,12 +60,32 @@ function emptyCategoryTotals(): Record<Category, number> {
   return totals;
 }
 
+// Ngày tháng năm dạng "YYYY-MM-DD" theo lịch địa phương của `today`.
+function localDateIso(today: Date): string {
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${currentMonthOf(today)}-${day}`;
+}
+
+// Khoản chi thuộc tháng hiện tại nhưng ngày còn ở tương lai thì chưa xảy ra:
+// không cộng vào "đã chi" khi tính ngân sách/dự báo. Chỉ áp dụng cho tháng
+// hiện tại — tháng đã qua tính hết, tháng tương lai giữ nguyên (các khoản cố
+// định đã lên lịch vẫn là cơ sở cho fixedTotal của dự báo).
+export function isFutureInCurrentMonth(
+  date: string,
+  month: string,
+  today: Date,
+): boolean {
+  return month === currentMonthOf(today) && date.slice(0, 10) > localDateIso(today);
+}
+
 // Cộng tiền theo từng nhóm cấp 2 trong đúng tháng `month`, mặc định chỉ tính các nhóm
-// được cộng vào tổng. Thẻ ngân sách theo dõi thêm tiền tiết kiệm.
+// được cộng vào tổng. Thẻ ngân sách theo dõi thêm tiền tiết kiệm. Truyền
+// `today` để loại khoản chi ngày tương lai của tháng hiện tại khỏi số đã chi.
 export function sumByCategory(
   expenses: readonly ExpenseLike[],
   month: string,
   scope: "spending" | "budget" = "spending",
+  today?: Date,
 ): Record<Category, number> {
   const totals = emptyCategoryTotals();
   for (const expense of expenses) {
@@ -73,6 +93,7 @@ export function sumByCategory(
       scope === "budget" && expense.category === "Tiết kiệm & Đầu tư";
     if (!trackSavings && !isCountedInTotals(expense.category)) continue;
     if (monthOf(expense.date) !== month) continue;
+    if (today && isFutureInCurrentMonth(expense.date, month, today)) continue;
     totals[expense.category] += expense.amount;
   }
   return totals;
@@ -92,8 +113,9 @@ export function spendingFromTotals(totals: CategoryTotals): number {
 export function totalSpending(
   expenses: readonly ExpenseLike[],
   month: string,
+  today?: Date,
 ): number {
-  return spendingFromTotals(sumByCategory(expenses, month));
+  return spendingFromTotals(sumByCategory(expenses, month, "spending", today));
 }
 
 export interface ForecastResult {
@@ -141,6 +163,9 @@ export function forecastMonth(
   for (const expense of expenses) {
     if (!isCountedInTotals(expense.category)) continue;
     if (monthOf(expense.date) !== month) continue;
+    // Với tháng hiện tại, khoản chi ngày tương lai chưa xảy ra nên không cộng
+    // vào số đã chi/tốc độ chi tiêu để dự báo.
+    if (isFutureInCurrentMonth(expense.date, month, today)) continue;
     if (expense.isFixed) {
       fixedTotal += expense.amount;
     } else {

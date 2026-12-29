@@ -91,6 +91,9 @@ export function buildCumulativeSeries(
     if (!expense.date.startsWith(`${month}-`)) continue;
     const day = Number(expense.date.slice(8, 10));
     if (!Number.isInteger(day) || day < 1 || day > daysInMonth) continue;
+    // Ngày sau daysElapsed (tháng hiện tại: tương lai) chưa xảy ra, không cộng
+    // vào chuỗi thực tế. Tháng đã qua có daysElapsed = cả tháng nên không đổi.
+    if (day > daysElapsed) continue;
     dailySpending[day] += expense.amount;
   }
 

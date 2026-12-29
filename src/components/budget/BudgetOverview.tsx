@@ -35,10 +35,16 @@ export function BudgetOverview({
   onDelete,
 }: BudgetOverviewProps) {
   const monthLabel = formatMonthLabel(budget.month);
-  const totals = sumByCategory(expenses, budget.month, "budget");
+  // Đồng bộ với Tổng quan: không cộng khoản ngày tương lai vào "đã chi".
+  const totals = sumByCategory(expenses, budget.month, "budget", new Date());
   const usage = usageFromTotals(totals, budget);
   const spentTotal = usage.used;
-  const totalStatus = getBudgetStatus(spentTotal, budget.total, tasteType);
+  const totalStatus = getBudgetStatus(
+    spentTotal,
+    budget.total,
+    tasteType,
+    "alerts",
+  );
   const spentPercent =
     totalStatus.spentPercent === null
       ? null
@@ -57,7 +63,12 @@ export function BudgetOverview({
 
   // categoryStatusFromTotals trả đủ 11 nhóm theo CATEGORIES kèm số đã chi; nhóm
   // chưa đặt hạn mức có limit null + trạng thái "no-budget".
-  const categoryStatuses = categoryStatusFromTotals(totals, budget, tasteType);
+  const categoryStatuses = categoryStatusFromTotals(
+    totals,
+    budget,
+    tasteType,
+    "alerts",
+  );
 
   const allocatedTotal = sumCategoryLimits(budget.categoryLimits);
   const unallocated = budget.total - allocatedTotal;

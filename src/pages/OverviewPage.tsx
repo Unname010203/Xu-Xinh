@@ -59,17 +59,19 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
   const { expenses, budget, tasteType } = data;
 
   const monthNumber = Number(month.slice(5, 7));
-  const total = totalSpending(expenses, month);
-  const forecast = forecastMonth(expenses, month);
+  // Số "đã chi" không cộng khoản ngày tương lai của tháng hiện tại (lỗi 04).
+  const today = new Date();
+  const total = totalSpending(expenses, month, today);
+  const forecast = forecastMonth(expenses, month, today);
 
   const budgetTotals = budget
-    ? sumByCategory(expenses, budget.month, "budget")
+    ? sumByCategory(expenses, budget.month, "budget", today)
     : null;
   const usage =
     budget && budgetTotals ? usageFromTotals(budgetTotals, budget) : null;
   const used = usage?.used ?? total;
   const budgetStatus = budget
-    ? getBudgetStatus(used, budget.total, tasteType)
+    ? getBudgetStatus(used, budget.total, tasteType, "alerts")
     : null;
   const spentPercent = budgetStatus?.spentPercent ?? null;
   const displayPercent =
@@ -90,7 +92,7 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
       : null;
 
   // sumByCategory chỉ cộng các nhóm được tính vào tổng; bỏ nhóm chưa chi.
-  const categoryTotals = sumByCategory(expenses, month);
+  const categoryTotals = sumByCategory(expenses, month, "spending", today);
   const breakdown = CATEGORIES.map((category) => ({
     category,
     amount: categoryTotals[category],
