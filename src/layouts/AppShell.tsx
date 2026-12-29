@@ -141,7 +141,7 @@ export default function AppShell() {
           ))}
           <div className="flex items-start justify-center">
             <NavLink
-              to="/expenses"
+              to="/expenses?new=1"
               aria-label="Thêm khoản chi"
               className="bg-primary from-primary-start to-primary-end text-on-primary grid size-12 -translate-y-4 place-items-center rounded-full bg-linear-to-r shadow-elevation-3-orange"
             >

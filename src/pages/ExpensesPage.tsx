@@ -1,11 +1,13 @@
 import {
   useCallback,
+  useEffect,
   useMemo,
   useState,
   type ChangeEvent,
   type SubmitEvent,
 } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useSearchParams } from "react-router";
 import { Plus } from "lucide-react";
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { DeleteExpenseDialog } from "../components/expenses/DeleteExpenseDialog.tsx";
@@ -63,6 +65,7 @@ const SOURCE_LABELS: Record<ExpenseSource, string> = {
 };
 
 export default function ExpensesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [thisMonth] = useState(() => currentMonth());
   const [monthFilter, setMonthFilter] = useState<string>(thisMonth);
   const [query, setQuery] = useState("");
@@ -151,7 +154,7 @@ export default function ExpensesPage() {
     });
   }
 
-  function resetFormFields() {
+  const resetFormFields = useCallback(() => {
     setDescription("");
     setAmount("");
     setDate(todayIso());
@@ -159,21 +162,32 @@ export default function ExpensesPage() {
     // Chế độ thêm mặc định để trống nhóm = tự động phân loại như cũ.
     setCategory("");
     setFieldErrors({});
-  }
+  }, []);
 
   function closeForm() {
     setFormMode(null);
     resetFormFields();
   }
 
-  function openAddForm() {
+  const openAddForm = useCallback(() => {
     if (submitting || deleting) return;
     setFormMode({ kind: "add" });
     resetFormFields();
     setDeleteTarget(null);
     setToastMessage(null);
     setErrorMessage(null);
-  }
+  }, [resetFormFields, submitting, deleting]);
+
+  // Nút + ở thanh điều hướng mobile trỏ tới /expenses?new=1: mở form thêm
+  // một lần rồi xoá tham số (replace) để back/re-render không mở lại form.
+  useEffect(() => {
+    if (searchParams.get("new") !== "1" || submitting || deleting) return;
+    const frame = requestAnimationFrame(() => {
+      openAddForm();
+      setSearchParams({}, { replace: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [searchParams, setSearchParams, openAddForm, submitting, deleting]);
 
   function openEditForm(expense: Expense) {
     if (submitting || deleting) return;
