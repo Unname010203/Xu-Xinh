@@ -39,7 +39,6 @@ import {
   addExpense,
   deleteExpense,
   getAllExpenses,
-  listExpenses,
   recategorizeExpense,
   updateExpenseFields,
 } from "../services/expenseService.ts";
@@ -56,6 +55,7 @@ import {
   todayIso,
 } from "../utils/format.ts";
 import { normalizeDescriptionKey } from "../utils/normalizeDescription.ts";
+import { readTabCache, writeTabCache } from "../utils/tabCache.ts";
 
 type FormMode = { kind: "add" } | { kind: "edit"; expense: Expense };
 
@@ -90,7 +90,14 @@ export default function ExpensesPage() {
 
   const dismissToast = useCallback(() => setToastMessage(null), []);
 
-  const data = useLiveQuery(async () => {
+  const cacheKey = `expenses:${monthFilter}`;
+  const cached = readTabCache<{
+    expenses: Expense[];
+    months: string[];
+    usage: ReturnType<typeof usageFromTotals> | null;
+  }>(cacheKey);
+
+  const liveData = useLiveQuery(async () => {
     const allExpenses = await getAllExpenses();
     const months = Array.from(
       new Set(allExpenses.map((expense) => expense.date.slice(0, 7))),
@@ -100,14 +107,13 @@ export default function ExpensesPage() {
     months.reverse();
 
     const showAllMonths = monthFilter === ALL_MONTHS;
-    // Tháng cụ thể vẫn đi đường listExpenses(month) như cũ; "Tất cả các tháng"
-    // dùng getAllExpenses(). Alert ngân sách khi xem tất cả tính cho tháng hiện
-    // tại (sumByCategory tự lọc theo budget.month).
-    const [expenses, budget] = await Promise.all([
-      showAllMonths ? Promise.resolve(allExpenses) : listExpenses(monthFilter),
-      getBudget(showAllMonths ? thisMonth : monthFilter),
-    ]);
-    return {
+    // getAllExpenses() giữ đúng thứ tự (date giảm dần, id giảm dần) như
+    // listExpenses(month), nên lọc trực tiếp để tránh thêm một query IndexedDB.
+    const expenses = showAllMonths
+      ? allExpenses
+      : allExpenses.filter((expense) => expense.date.startsWith(monthFilter));
+    const budget = await getBudget(showAllMonths ? thisMonth : monthFilter);
+    return writeTabCache(cacheKey, {
       expenses,
       months,
       usage: budget
@@ -116,8 +122,9 @@ export default function ExpensesPage() {
             budget,
           )
         : null,
-    };
-  }, [monthFilter, thisMonth]);
+    });
+  }, [monthFilter, thisMonth, cacheKey]);
+  const data = liveData ?? cached;
   const expenses = data?.expenses;
 
   const monthOptions = useMemo(() => {

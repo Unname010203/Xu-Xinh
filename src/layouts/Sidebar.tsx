@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router";
 import { Plus, Settings } from "lucide-react";
 import { LESSON_COUNT } from "../data/lessonCount.ts";
+import { preloadRoute } from "../routes/routeLoaders.ts";
 import { Brand } from "./Brand.tsx";
 import { SETTINGS_ITEM, SIDEBAR_GROUPS, navClassName } from "./navConfig.ts";
 
@@ -21,6 +22,8 @@ export function Sidebar({
       <NavLink
         to="/expenses?new=1"
         aria-label="Thêm khoản chi"
+        onMouseEnter={() => preloadRoute("/expenses")}
+        onFocus={() => preloadRoute("/expenses")}
         className="bg-primary from-primary-start to-primary-end text-on-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-linear-to-r text-sm font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
       >
         <Plus className="size-5" aria-hidden />
@@ -38,6 +41,8 @@ export function Sidebar({
                   key={item.to}
                   to={item.to}
                   end={item.end}
+                  onMouseEnter={() => preloadRoute(item.to)}
+                  onFocus={() => preloadRoute(item.to)}
                   className={navClassName}
                 >
                   <item.icon className="size-5 shrink-0" aria-hidden />
@@ -51,6 +56,8 @@ export function Sidebar({
       <div className="mt-auto flex flex-col gap-5.5">
         <Link
           to="/lessons"
+          onMouseEnter={() => preloadRoute("/lessons")}
+          onFocus={() => preloadRoute("/lessons")}
           aria-label={
             isProgressLoading
               ? "Tiến độ học tập đang tải"
@@ -76,7 +83,12 @@ export function Sidebar({
             />
           </span>
         </Link>
-        <NavLink to={SETTINGS_ITEM.to} className={navClassName}>
+        <NavLink
+          to={SETTINGS_ITEM.to}
+          onMouseEnter={() => preloadRoute(SETTINGS_ITEM.to)}
+          onFocus={() => preloadRoute(SETTINGS_ITEM.to)}
+          className={navClassName}
+        >
           <Settings className="size-5 shrink-0" aria-hidden />
           {SETTINGS_ITEM.label}
         </NavLink>

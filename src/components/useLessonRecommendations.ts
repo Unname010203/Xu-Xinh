@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useOptionalAppShellContext } from "../layouts/appShellContext.ts";
 import { LESSONS } from "../data/lessons.ts";
 import {
   getKey,
@@ -21,6 +22,7 @@ import {
   type LessonPick,
 } from "../services/lessonAi.ts";
 import { currentMonth } from "../utils/format.ts";
+import { readTabCache, writeTabCache } from "../utils/tabCache.ts";
 
 type Request = ReturnType<typeof lessonRequest>;
 type Session = NonNullable<ReturnType<typeof getKeySession>>;
@@ -56,14 +58,34 @@ async function loadPicks(
 
 export function useLessonRecommendations({ cacheOnly = false } = {}) {
   const month = currentMonth();
+  const shell = useOptionalAppShellContext();
   const session = useSyncExternalStore(subscribeToKeyChanges, getKeySession);
   const enabled = session !== null;
-  const profile = useLiveQuery(getSavedProfile);
-  const data = useLiveQuery(
-    () => getBudgetWithExpenses(month, { includeWithoutBudget: enabled }),
-    [month, enabled],
+  const hasShell = shell !== null;
+  const fallbackProfile = useLiveQuery(
+    () => (hasShell ? Promise.resolve(null) : getSavedProfile()),
+    [hasShell],
   );
-  const completedIds = useLiveQuery(getCompletedLessonIds);
+  const fallbackCompletedIds = useLiveQuery(
+    () => (hasShell ? Promise.resolve(undefined) : getCompletedLessonIds()),
+    [hasShell],
+  );
+  const profile = shell ? shell.profile : fallbackProfile;
+  const completedIds = shell ? shell.completedLessonIds : fallbackCompletedIds;
+
+  const budgetCacheKey = `lesson-budget:${month}:${enabled ? "1" : "0"}`;
+  const cachedBudget =
+    readTabCache<Awaited<ReturnType<typeof getBudgetWithExpenses>>>(
+      budgetCacheKey,
+    );
+  const liveData = useLiveQuery(
+    () =>
+      getBudgetWithExpenses(month, { includeWithoutBudget: enabled }).then(
+        (result) => writeTabCache(budgetCacheKey, result),
+      ),
+    [month, enabled, budgetCacheKey],
+  );
+  const data = liveData ?? cachedBudget;
   const completedSet = useMemo(
     () => new Set(completedIds ?? []),
     [completedIds],

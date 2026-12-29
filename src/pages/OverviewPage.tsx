@@ -32,12 +32,11 @@ import {
   sumByCategory,
   totalSpending,
 } from "../services/forecastService.ts";
-import {
-  DEFAULT_TASTE_TYPE,
-  getSavedProfile,
-} from "../services/tasteService.ts";
+import { useAppShellContext } from "../layouts/appShellContext.ts";
+import { DEFAULT_TASTE_TYPE } from "../services/tasteService.ts";
 import { CATEGORIES, db } from "../utils/db.ts";
 import { currentMonth, formatMonthLabel, formatVnd } from "../utils/format.ts";
+import { readTabCache, writeTabCache } from "../utils/tabCache.ts";
 
 // Trang Tổng quan theo Stitch (project 6161199684367079146):
 // Mọi con số tổng chi, ngân sách, dự báo và trạng thái lấy từ service thuần
@@ -222,19 +221,22 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
 export default function OverviewPage() {
   const navigate = useNavigate();
   const [month] = useState(currentMonth);
+  const { profile } = useAppShellContext();
+  const cacheKey = `overview:${month}`;
+  const cached = readTabCache<OverviewData>(cacheKey);
 
-  const data = useLiveQuery<OverviewData>(async () => {
-    const [expenses, budget, profile] = await Promise.all([
+  const liveData = useLiveQuery<OverviewData>(async () => {
+    const [expenses, budget] = await Promise.all([
       db.expenses.toArray(),
       db.budgets.get(month),
-      getSavedProfile(),
     ]);
-    return {
+    return writeTabCache<OverviewData>(cacheKey, {
       expenses,
       budget: budget ?? null,
       tasteType: profile?.type ?? DEFAULT_TASTE_TYPE,
-    };
-  }, [month]);
+    });
+  }, [month, profile?.type, cacheKey]);
+  const data = liveData ?? cached;
 
   return (
     <section

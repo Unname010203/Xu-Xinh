@@ -1,6 +1,7 @@
 import { clearAllKeys } from "./apiKey.ts";
 import { backupSchema, type BackupData } from "../schema/backup.ts";
 import { db } from "../utils/db.ts";
+import { clearTabCache } from "../utils/tabCache.ts";
 
 // Sao lưu gồm dữ liệu trong 5 bảng (kể cả tiến độ học), không chứa API key (Plan.md §6).
 // File nhập được kiểm tra bằng zod và giới hạn kích thước trước khi ghi DB.
@@ -96,5 +97,6 @@ export async function clearAllData(): Promise<{ keysCleared: boolean }> {
       await db.lessonProgress.clear();
     },
   );
+  clearTabCache();
   return { keysCleared: clearAllKeys() };
 }
