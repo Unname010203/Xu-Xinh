@@ -31,6 +31,11 @@ describe("Kiểm tra lại bài trên thiết bị", () => {
       }
     }
   });
+  it("không còn khối câu hỏi viết cứng trùng với quiz tương tác", () => {
+    for (const lesson of LESSONS)
+      for (const section of lesson.sections)
+        if (section.quiz) expect(section.blocks ?? []).toHaveLength(0);
+  });
   it("không thêm bài kiểm tra cho bài không có câu hỏi", () => {
     expect(
       LESSONS.find((l) => l.id === "quy-tac-50-30-20")!.sections.some(

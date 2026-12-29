@@ -163,7 +163,16 @@ function lessonSearchText(lesson: Lesson): string {
       lesson.summary,
       lesson.sourceTitle ?? "",
       lesson.topic ?? "",
-      ...lesson.sections.flatMap((section) => [section.heading, section.body]),
+      ...lesson.sections.flatMap((section) => [
+        section.heading,
+        section.body,
+        // Quiz tương tác cũng là nội dung tìm được (câu hỏi viết cứng đã bỏ).
+        ...(section.quiz ?? []).flatMap((question) => [
+          question.prompt,
+          question.explanation,
+          ...(question.kind === "choice" ? Object.values(question.options) : []),
+        ]),
+      ]),
     ].join(" "),
   );
 }

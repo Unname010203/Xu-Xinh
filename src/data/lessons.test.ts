@@ -29,7 +29,10 @@ describe("LESSONS — dữ liệu bài học", () => {
       expect(lesson.sections.length).toBeGreaterThanOrEqual(1);
       for (const section of lesson.sections) {
         expect(section.heading.trim()).not.toBe("");
-        expect(section.body.trim()).not.toBe("");
+        // Mục kiểm tra chỉ có quiz tương tác (không còn khối chữ viết cứng).
+        expect(
+          section.body.trim() !== "" || (section.quiz?.length ?? 0) > 0,
+        ).toBe(true);
       }
     },
   );
