@@ -1,14 +1,23 @@
 import { Link } from "react-router";
 import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
-import { useLessonRecommendations } from "../useLessonRecommendations.ts";
+import type { LessonRecommendation } from "../../services/lessonService.ts";
 import { LessonAiStatus } from "../LessonAiStatus.tsx";
+
+export interface SurveyLessonSuggestionProps {
+  fallbackTitle: string;
+  featured?: LessonRecommendation;
+  pending: boolean;
+  failed: boolean;
+  retry: () => void;
+}
 
 export default function SurveyLessonSuggestion({
   fallbackTitle,
-}: {
-  fallbackTitle: string;
-}) {
-  const { featured, pending, failed, retry } = useLessonRecommendations();
+  featured,
+  pending,
+  failed,
+  retry,
+}: SurveyLessonSuggestionProps) {
   if (!featured && !fallbackTitle) return null;
   const Icon = featured?.ai ? Sparkles : BookOpen;
   return (

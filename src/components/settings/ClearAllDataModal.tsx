@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "../ui/Button.tsx";
 import { Body, Title } from "../ui/Typography.tsx";
+import { useModalFocusTrap } from "../useModalFocusTrap.ts";
 
 interface ClearAllDataModalProps {
   onCancel: () => void;
@@ -11,15 +13,17 @@ export function ClearAllDataModal({
   onCancel,
   onConfirm,
 }: ClearAllDataModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Bẫy Tab/Shift+Tab + Escape như các modal khác (lỗi 07).
+  useModalFocusTrap(dialogRef, { onDismiss: onCancel });
+
   return (
     <div
       className="animate-fade-in sm:p-gutter-md fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center"
       onClick={onCancel}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onCancel();
-      }}
     >
       <div
+        ref={dialogRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="xoa-xac-nhan-title"

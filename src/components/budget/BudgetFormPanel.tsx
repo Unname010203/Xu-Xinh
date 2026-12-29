@@ -83,19 +83,43 @@ export function BudgetFormPanel({
         </header>
       }
       footer={
-        <footer className="gap-gutter-sm flex flex-wrap items-center justify-end">
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            Huỷ
-          </Button>
-          <Button
-            type="submit"
-            form="budget-form-panel"
-            disabled={submitting}
-            showArrow
-          >
-            {submitting ? "Đang lưu..." : "Lưu"}
-          </Button>
-        </footer>
+        <div className="gap-gutter-sm flex flex-col">
+          {groupTotalError && (
+            <div
+              role="alert"
+              className="bg-error-container text-on-error-container border-error/30 p-gutter-sm px-gutter-md gap-gutter-sm flex items-start rounded-xl border"
+            >
+              <CircleAlert
+                className="mt-0.5 size-4.5 shrink-0"
+                aria-hidden="true"
+              />
+              <p className="text-body-md font-normal">{groupTotalError}</p>
+            </div>
+          )}
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="bg-error-container text-on-error-container p-gutter-sm px-gutter-md text-body-md rounded-xl font-normal"
+            >
+              {errorMessage}
+            </div>
+          )}
+
+          <footer className="gap-gutter-sm flex flex-wrap items-center justify-end">
+            <Button variant="secondary" onClick={onClose} disabled={submitting}>
+              Huỷ
+            </Button>
+            <Button
+              type="submit"
+              form="budget-form-panel"
+              disabled={submitting}
+              showArrow
+            >
+              {submitting ? "Đang lưu..." : "Lưu"}
+            </Button>
+          </footer>
+        </div>
       }
     >
       <form
@@ -225,28 +249,6 @@ export function BudgetFormPanel({
             ))}
           </div>
         </div>
-
-        {groupTotalError && (
-          <div
-            role="alert"
-            className="bg-error-container text-on-error-container border-error/30 p-gutter-md gap-gutter-sm flex items-start rounded-xl border"
-          >
-            <CircleAlert
-              className="mt-0.5 size-5 shrink-0"
-              aria-hidden="true"
-            />
-            <p className="text-body-md font-normal">{groupTotalError}</p>
-          </div>
-        )}
-
-        {errorMessage && (
-          <div
-            role="alert"
-            className="bg-error-container text-on-error-container p-gutter-md text-body-md rounded-xl font-normal"
-          >
-            {errorMessage}
-          </div>
-        )}
       </form>
     </BudgetModalShell>
   );

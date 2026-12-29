@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Navigate, Outlet } from "react-router";
+import { useEffect, useMemo } from "react";
+import { Navigate, Outlet, useLocation } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { LoadingScreen } from "../components/LoadingScreen.tsx";
 import { LESSON_COUNT } from "../data/lessonCount.ts";
@@ -16,6 +16,11 @@ import { Sidebar } from "./Sidebar.tsx";
  * - Điện thoại: thanh trên cùng + thanh dưới đáy kèm nút `+` nổi ở giữa.
  */
 export default function AppShell() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [pathname]);
+
   // Cổng vào lần đầu: chưa có profile (chưa làm khảo sát và chưa bỏ qua)
   // thì đẩy sang /welcome (bước 1/2 kết nối AI) trước khi vào khảo sát.
   const profile = useLiveQuery(() => getSavedProfile());

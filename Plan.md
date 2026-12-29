@@ -42,9 +42,9 @@ Hạn mức và tên model có thể thay đổi, cần kiểm tra lại trướ
 
 | Khẩu vị   | Gợi ý tiết kiệm | Cảnh báo khi đã dùng | Bài học ưu tiên             |
 | --------- | --------------- | -------------------- | --------------------------- |
-| Tiết kiệm | 30%             | 90% ngân sách        | Đặt mục tiêu tích lũy       |
+| Tiết kiệm | 30%             | 90% ngân sách        | Tiết kiệm thông minh và quản lý chi tiêu |
 | Cân bằng  | 20%             | 80% ngân sách        | Quy tắc 50/30/20            |
-| Thoải mái | 10%             | 70% ngân sách        | Kiểm soát chi tiêu bốc đồng |
+| Thoải mái | 10%             | 70% ngân sách        | Quản lý chi tiêu và tài chính cá nhân |
 
 Người bỏ qua khảo sát dùng mức Cân bằng. Các con số là mức đề xuất cho demo, cần tìm tài liệu để biện luận.
 

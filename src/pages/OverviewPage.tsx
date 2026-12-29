@@ -107,9 +107,13 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
     color: CATEGORY_CHIP_COLORS[item.category].color,
   }));
 
+  const donutPercent =
+    budget && budget.total > 0
+      ? Math.round((total / budget.total) * 100)
+      : null;
   const donutAriaLabel =
-    displayPercent !== null
-      ? `Biểu đồ vành khuyên phân bổ chi tiêu theo nhóm, tổng ${formatVnd(total)}, ${displayPercent}% ngân sách`
+    donutPercent !== null
+      ? `Biểu đồ vành khuyên phân bổ chi tiêu theo nhóm, tổng ${formatVnd(total)}, ${donutPercent}% ngân sách`
       : `Biểu đồ vành khuyên phân bổ chi tiêu theo nhóm, tổng ${formatVnd(total)}`;
 
   // Chỉ vẽ biểu đồ tích luỹ khi có khoản chi tính vào tổng và đã qua ít nhất
@@ -228,7 +232,7 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
         <CategoryBreakdownCard
           total={total}
           monthNumber={monthNumber}
-          displayPercent={displayPercent}
+          displayPercent={donutPercent}
           breakdown={breakdown}
           donutData={donutData}
           donutAriaLabel={donutAriaLabel}

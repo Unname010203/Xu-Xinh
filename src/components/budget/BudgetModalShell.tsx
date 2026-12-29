@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useModalFocusTrap } from "../useModalFocusTrap.ts";
 
 interface BudgetModalShellProps {
   role?: "dialog" | "alertdialog";
@@ -32,15 +33,9 @@ export function BudgetModalShell({
   footer,
   children,
 }: BudgetModalShellProps) {
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !busy) {
-        onDismiss();
-      }
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [busy, onDismiss]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Bẫy Tab/Shift+Tab trong modal như form khoản chi (lỗi 07), kèm Escape.
+  useModalFocusTrap(dialogRef, { busy, onDismiss });
 
   return (
     <div className="sm:p-gutter-lg fixed inset-0 z-50 flex items-end justify-center sm:items-center">
@@ -52,6 +47,7 @@ export function BudgetModalShell({
         className="animate-fade-in absolute inset-0 bg-black/30"
       />
       <div
+        ref={dialogRef}
         role={role}
         aria-modal="true"
         aria-labelledby={labelledBy}

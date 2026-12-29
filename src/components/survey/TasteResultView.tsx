@@ -8,6 +8,7 @@ import { Button } from "../ui/Button.tsx";
 import { Body, Display, Label, Title } from "../ui/Typography.tsx";
 import { cn } from "../ui/cn.ts";
 import { TASTE_ICONS } from "../ui/tasteIcons.ts";
+import { useLessonRecommendations } from "../useLessonRecommendations.ts";
 import SurveyLessonSuggestion from "./SurveyLessonSuggestion.tsx";
 
 interface TasteResultViewProps {
@@ -21,6 +22,9 @@ export function TasteResultView({
   onStartApp,
   onRedo,
 }: TasteResultViewProps) {
+  const { featured, pending, failed, retry } = useLessonRecommendations();
+  const priorityLessonTitle = featured?.lesson.title ?? result.priorityLesson;
+
   return (
     <section className="border-outline-variant bg-surface-container-lowest gap-gutter-lg p-gutter-lg sm:p-gutter-xl animate-fade-in shadow-elevation-2 flex flex-col rounded-2xl border">
       <div className="gap-gutter-xs flex flex-col items-center text-center">
@@ -85,12 +89,18 @@ export function TasteResultView({
             Bài học ưu tiên
           </dt>
           <dd className="text-title-lg text-on-surface font-medium">
-            {result.priorityLesson}
+            {priorityLessonTitle}
           </dd>
         </div>
       </dl>
 
-      <SurveyLessonSuggestion fallbackTitle={result.priorityLesson} />
+      <SurveyLessonSuggestion
+        fallbackTitle={result.priorityLesson}
+        featured={featured}
+        pending={pending}
+        failed={failed}
+        retry={retry}
+      />
 
       <div className="gap-gutter-md flex flex-col">
         <Title as="h3" size="lg">

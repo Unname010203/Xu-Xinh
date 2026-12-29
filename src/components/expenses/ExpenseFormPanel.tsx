@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode, type SubmitEvent } from "react";
+import { useEffect, useRef, type ReactNode, type SubmitEvent } from "react";
 import { X } from "lucide-react";
 import { Button, IconButton, InputField, Title, Toggle } from "../ui/index.ts";
 import { CATEGORIES, type Category } from "../../utils/db.ts";
@@ -23,6 +23,9 @@ interface ExpenseModalShellProps {
  * mobile trượt từ đáy (bottom sheet), từ sm:+ căn giữa màn hình. Overlay tối
  * mờ đóng khi click; Escape cũng đóng nhưng không đóng khi đang bận.
  */
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function ExpenseModalShell({
   role = "dialog",
   labelledBy,
@@ -31,14 +34,48 @@ export function ExpenseModalShell({
   onDismiss,
   children,
 }: ExpenseModalShellProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !busy) {
         onDismiss();
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusables = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      const inside = active !== null && dialogRef.current.contains(active);
+
+      if (event.shiftKey) {
+        if (!inside || active === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (!inside || active === last) {
+        event.preventDefault();
+        first.focus();
       }
     }
+
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus();
+    };
   }, [busy, onDismiss]);
 
   return (
@@ -51,6 +88,7 @@ export function ExpenseModalShell({
         className="animate-fade-in absolute inset-0 bg-black/30"
       />
       <div
+        ref={dialogRef}
         role={role}
         aria-modal="true"
         aria-labelledby={labelledBy}

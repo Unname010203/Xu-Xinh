@@ -31,7 +31,9 @@ export const TASTE_PROFILES: Record<SpendingType, TasteProfileConfig> = {
     description: "Luôn dành một phần thu nhập để tích luỹ trước khi chi tiêu.",
     savingRatePercent: 30,
     warningThresholdPercent: 90,
-    priorityLesson: "Đặt mục tiêu tích lũy",
+    // Phải là tiêu đề bài học thật trong LESSONS để mọi nơi hiển thị cùng một
+    // tên (lỗi 09: trước đây là chuỗi tự đặt không có trong danh sách bài).
+    priorityLesson: "Tiết kiệm thông minh và quản lý chi tiêu",
   },
   balanced: {
     label: "Cân bằng",
@@ -47,7 +49,7 @@ export const TASTE_PROFILES: Record<SpendingType, TasteProfileConfig> = {
       "Ưu tiên trải nghiệm và sự thoải mái, cần nhắc nhở để tránh chi tiêu bốc đồng.",
     savingRatePercent: 10,
     warningThresholdPercent: 70,
-    priorityLesson: "Kiểm soát chi tiêu bốc đồng",
+    priorityLesson: "Quản lý chi tiêu và tài chính cá nhân",
   },
 };
 

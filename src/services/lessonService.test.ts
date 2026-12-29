@@ -42,7 +42,7 @@ const LESSON_BALANCED = makeLesson({
 
 const LESSON_SAVING = makeLesson({
   id: "lesson-saving-goal",
-  title: "Đặt mục tiêu tích lũy",
+  title: "Tiết kiệm thông minh và quản lý chi tiêu",
   summary: "Lập mục tiêu tiết kiệm cụ thể và theo dõi tiến độ mỗi tháng.",
   sections: [
     {
@@ -57,7 +57,7 @@ const LESSON_SAVING = makeLesson({
 
 const LESSON_RELAXED = makeLesson({
   id: "lesson-impulse-control",
-  title: "Kiểm soát chi tiêu bốc đồng",
+  title: "Quản lý chi tiêu và tài chính cá nhân",
   summary: "Nhận diện cơn thèm mua sắm và tạo khoảng dừng trước khi chi.",
   sections: [
     {
@@ -332,9 +332,9 @@ describe("searchLessons", () => {
     ).toEqual([LESSON_BALANCED.id]);
   });
 
-  it('"tich luy" tìm thấy bài tích lũy', () => {
+  it('"tiet kiem thong" tìm thấy bài tiết kiệm thông minh', () => {
     expect(
-      searchLessons(FIXTURES, "tich luy").map((lesson) => lesson.id),
+      searchLessons(FIXTURES, "tiet kiem thong").map((lesson) => lesson.id),
     ).toEqual([LESSON_SAVING.id]);
   });
 
@@ -365,7 +365,7 @@ describe("searchLessons", () => {
       searchLessons(FIXTURES, "  DANH   SACH ").map((lesson) => lesson.id),
     ).toEqual([LESSON_FOOD.id]);
     expect(
-      searchLessons(FIXTURES, "TÍCH   LŨY").map((lesson) => lesson.id),
+      searchLessons(FIXTURES, "  MUC   TIEU ").map((lesson) => lesson.id),
     ).toEqual([LESSON_SAVING.id]);
     expect(
       searchLessons(FIXTURES, "ba phut").map((lesson) => lesson.id),
@@ -378,7 +378,7 @@ describe("searchLessons", () => {
       searchLessons(FIXTURES, "quy 50").map((lesson) => lesson.id),
     ).toEqual([LESSON_BALANCED.id]);
     expect(
-      searchLessons(FIXTURES, "quy tac bo dong").map((lesson) => lesson.id),
+      searchLessons(FIXTURES, "tai chinh ca nhan").map((lesson) => lesson.id),
     ).toEqual([LESSON_RELAXED.id]);
   });
 });

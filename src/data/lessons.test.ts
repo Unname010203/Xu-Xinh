@@ -66,7 +66,9 @@ describe("LESSONS — dữ liệu bài học", () => {
     },
   );
 
-  it("có bài ưu tiên cho khẩu vị balanced", () => {
-    expect(priorityLessonForTaste(LESSONS, "balanced")).not.toBeNull();
+  // Lỗi 09: bài ưu tiên của từng khẩu vị phải là bài thật trong LESSONS, nếu
+  // không các mục "Bài học ưu tiên" trên trang khảo sát hiển thị tên khác nhau.
+  it.each(TASTE_TYPES)("có bài ưu tiên tồn tại cho khẩu vị %s", (tasteType) => {
+    expect(priorityLessonForTaste(LESSONS, tasteType)).not.toBeNull();
   });
 });
