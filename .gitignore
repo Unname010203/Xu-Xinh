@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 opencode.json
+
+# Thư mục giải nén từ ZIP tài liệu để đối chiếu tại máy dev; PDF đưa lên web phát hành qua GitHub Release assets
+/Tai-lieu-tham-khao/

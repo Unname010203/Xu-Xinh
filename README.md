@@ -13,7 +13,7 @@ Xu Xinh là web quản lý chi tiêu kèm giáo dục tài chính cho sinh viên
 | Quản lý khoản chi  | Đã có      | Thêm/sửa/xoá, tìm kiếm và lọc theo tháng (gồm tất cả các tháng) / nhóm, form dạng modal/bottom-sheet, phân loại 3 tầng: sửa của người dùng → Gemini (nếu bật) → từ điển từ khóa (Groq đã bỏ)                                                                                                                                                   |
 | Ngân sách          | Đã có      | Hạn mức theo tháng và đủ 11 nhóm (kể cả nhóm chưa đặt hạn mức), mẫu 50/30/20 và 6 chiếc lọ gom ô nhập theo nhóm màu của từng bucket, đánh dấu khoản cố định, ngưỡng cảnh báo theo khẩu vị                                                                                                                                                      |
 | Tổng quan          | Đã có      | Tổng chi kèm % ngân sách và số còn lại, biểu đồ donut phân bổ theo nhóm, biểu đồ tích lũy thực tế so với dự báo (Recharts), thẻ trạng thái ngân sách, cảnh báo ngưỡng                                                                                                                                                                          |
-| Bài học            | Đã có      | 8 bài (1 bài mẫu "Quy tắc 50/30/20" + 7 bài Drive) nghe bằng audio, lọc theo chủ đề, tiến độ học; cuối mỗi bài Drive có phần "Kiểm tra lại bài" (24 câu trắc nghiệm chấm trên thiết bị + 11 câu tự luận tự đối chiếu); Gemini gợi ý bài theo khảo sát / khẩu vị / ngân sách nếu có khoá, không có khoá thì gợi ý bằng thuật toán trên thiết bị |
+| Bài học            | Đã có      | 8 bài (1 bài mẫu "Quy tắc 50/30/20" + 7 bài Drive) nghe bằng audio, lọc theo chủ đề, tiến độ học; cuối mỗi bài Drive có phần "Kiểm tra lại bài" (24 câu trắc nghiệm chấm trên thiết bị + 11 câu tự luận tự đối chiếu); Gemini gợi ý bài theo khảo sát / khẩu vị / ngân sách nếu có khoá, không có khoá thì gợi ý bằng thuật toán trên thiết bị; cuối mỗi bài có mục Tài liệu tham khảo (đọc tại nguồn hoặc tải PDF đính kèm), cuối danh sách bài học có nút tải ZIP toàn bộ 19 PDF |
 | Cài đặt và sao lưu | Đã có      | Đổi khẩu vị, bật/tắt AI gợi ý nhóm, nhập/xoá API key (hiện/ẩn, ghi nhớ theo lựa chọn), xem danh sách 11 nhóm chi tiêu, xuất và nhập file sao lưu JSON, xoá toàn bộ dữ liệu bằng modal xác nhận                                                                                                                                                 |
 
 ## Chạy thử
@@ -75,3 +75,7 @@ npm run dev
 | Danh mục nguồn trích dẫn cho báo cáo | `docs/sources.md`                                                | C + D     |
 
 `docs/sources.md` đã điền danh mục nguồn B01–B19 đối chiếu ngày 23/12/2026 (liên kết từng bài học, phương pháp 50/30/20 và 6 chiếc lọ với tài liệu trên Drive của nhóm); chỉ thêm nguồn mới **sau khi** đã mở tài liệu kiểm chứng, không điền trước link hay số trang.
+
+## Tài liệu tham khảo
+
+Mỗi bài học có mục **Tài liệu tham khảo** ở cuối bài (`src/data/lessonReferences.ts`): **Đọc tại nguồn** mở trang của đơn vị phát hành trong tab mới, **Tải PDF** tải file từ GitHub Releases (một asset cho mỗi nguồn dùng chung giữa nhiều bài). Cuối danh sách Bài học có nút tải `Tai-lieu-tham-khao.zip` (19 PDF) từ cùng release `tai-lieu-tham-khao-20261227`.

@@ -12,9 +12,10 @@ import type {
   LessonRecommendation,
 } from "../../services/lessonService.ts";
 import { TASTE_PROFILES } from "../../services/tasteService.ts";
-import { Body, Button, Label, ReferenceRow, Title } from "../ui/index.ts";
+import { Body, Button, Label, Title } from "../ui/index.ts";
 import { AudioPlayer } from "./AudioPlayer.tsx";
 import { LessonQuiz } from "./LessonQuiz.tsx";
+import { LessonReferences } from "./LessonReferences.tsx";
 import { ReasonList } from "./ReasonList.tsx";
 import { CHIP_CLASSES, TOPIC_ICONS, lessonTopic } from "./lessonHelpers.ts";
 
@@ -244,34 +245,7 @@ export function LessonDetail({
             ))}
           </div>
 
-          {(lesson.sourceTitle || lesson.source) && (
-            <section
-              aria-labelledby="lesson-references-title"
-              className="gap-gutter-sm flex flex-col"
-            >
-              <Title as="h2" size="md" id="lesson-references-title">
-                Tài liệu tham khảo
-              </Title>
-              <div className="gap-gutter-xs flex flex-col">
-                {lesson.sourceTitle && (
-                  <ReferenceRow
-                    type="book"
-                    title={lesson.sourceTitle}
-                    meta="Tài liệu nguồn"
-                    actionLabel="Mở"
-                  />
-                )}
-                {lesson.source && (
-                  <details className="bg-surface-container-low rounded-xl p-4 text-sm leading-6">
-                    <summary className="cursor-pointer font-medium">
-                      Chi tiết nguồn
-                    </summary>
-                    <p className="my-2 wrap-anywhere">{lesson.source}</p>
-                  </details>
-                )}
-              </div>
-            </section>
-          )}
+          <LessonReferences lesson={lesson} />
 
           <div className="gap-gutter-xs flex flex-wrap items-center">
             {lesson.tasteTags.map((tag) => (

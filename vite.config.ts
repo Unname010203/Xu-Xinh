@@ -22,6 +22,18 @@ const csp: Plugin = {
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    // Không phục vụ thư mục PDF gốc giải nén tại máy dev (PDF lên web phát hành qua GitHub Release assets).
+    fs: {
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem}",
+        "**/.git/**",
+        "**/Tai-lieu-tham-khao/**",
+      ],
+    },
+  },
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),

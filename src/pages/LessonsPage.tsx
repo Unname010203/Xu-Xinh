@@ -5,6 +5,7 @@ import { LessonEmptyState } from "../components/lessons/LessonEmptyState.tsx";
 import { LessonProgressCard } from "../components/lessons/LessonProgressCard.tsx";
 import { PriorityLessonBanner } from "../components/lessons/PriorityLessonBanner.tsx";
 import { ReasonList } from "../components/lessons/ReasonList.tsx";
+import { ReferenceArchive } from "../components/lessons/ReferenceArchive.tsx";
 import {
   TOPIC_ICONS,
   filterLessonRecommendations,
@@ -17,10 +18,7 @@ import {
   Display,
   InputField,
   LessonCard,
-  ReferenceRow,
-  Title,
   cn,
-  type ReferenceRowProps,
 } from "../components/ui/index.ts";
 import { useLessonRecommendations } from "../components/useLessonRecommendations.ts";
 import { LESSONS } from "../data/lessons.ts";
@@ -34,11 +32,6 @@ import {
   getSavedProfile,
 } from "../services/tasteService.ts";
 import type { SpendingType } from "../utils/db.ts";
-
-// Trang danh sách chưa có dữ liệu tài liệu tham khảo riêng trong mã nguồn.
-// Khi có nguồn thật, thêm vào đây để render bằng ReferenceRow; mảng rỗng thật
-// mới hiện thông báo "Chưa có tài liệu nào".
-const LESSON_REFERENCES: readonly ReferenceRowProps[] = [];
 
 const PILL_BASE =
   "text-label-lg focus-visible:ring-primary inline-flex min-h-11 items-center justify-center rounded-full border px-gutter-md font-medium transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
@@ -335,23 +328,7 @@ export default function LessonsPage() {
             />
           )}
 
-          {LESSON_REFERENCES.length > 0 && (
-            <section
-              aria-labelledby="lesson-references-title"
-              className="border-outline-variant bg-surface-container-lowest p-gutter-lg gap-gutter-md shadow-elevation-2 flex flex-col rounded-2xl border"
-            >
-              <Title as="h2" size="lg" id="lesson-references-title">
-                Tài liệu tham khảo
-              </Title>
-              <ul className="gap-gutter-sm flex flex-col">
-                {LESSON_REFERENCES.map((reference, index) => (
-                  <li key={`${reference.title ?? "tai-lieu"}-${index}`}>
-                    <ReferenceRow {...reference} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <ReferenceArchive />
         </>
       )}
     </section>
