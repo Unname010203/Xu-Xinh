@@ -28,6 +28,14 @@ export function LessonQuiz({
     setAnswers(next);
   }
 
+  function updateAnswer(index: number, value: string) {
+    setAnswers((previous) => {
+      const next = [...previous];
+      next[index] = value;
+      return next;
+    });
+  }
+
   function goTo(next: number) {
     setStep(next);
     requestAnimationFrame(() => {
@@ -108,7 +116,8 @@ export function LessonQuiz({
                 onChange={(event) => select(event.target.value)}
               />
               <span className="text-on-surface-variant text-body-md">
-                Sau khi nộp, bạn tự đối chiếu với gợi ý trong bài.
+                Sau khi nộp, bạn tự đối chiếu với gợi ý trong bài; câu trả lời
+                chỉ được gửi cho Gemini nếu bạn chọn đánh giá ở màn kết quả.
               </span>
             </label>
           )}
@@ -132,14 +141,16 @@ export function LessonQuiz({
             </Button>
           </div>
           <p className="text-on-surface-variant text-body-md">
-            Kiểm tra trên thiết bị, không dùng AI. Câu trả lời sẽ mất khi bạn
-            rời bài.
+            Câu trắc nghiệm được chấm ngay trên thiết bị. Câu tự luận chỉ được
+            gửi cho Gemini khi bạn chọn đánh giá ở màn kết quả. Câu trả lời sẽ
+            mất khi bạn rời bài.
           </p>
         </>
       ) : (
         <QuizResults
           questions={questions}
           answers={answers}
+          onAnswerChange={updateAnswer}
           onReset={() => {
             setAnswers([]);
             goTo(0);
