@@ -64,12 +64,16 @@ function navClassName({ isActive }: { isActive: boolean }): string {
 
 function Brand() {
   return (
-    <span className="gap-gutter-sm inline-flex items-center">
+    <Link
+      to="/"
+      aria-label="Xu Xinh, về trang Tổng quan"
+      className="gap-gutter-sm focus-visible:ring-primary inline-flex items-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+    >
       <LogoMark className="size-9" />
       <span className="text-title-lg text-on-surface font-semibold">
         Xu Xinh
       </span>
-    </span>
+    </Link>
   );
 }
 
