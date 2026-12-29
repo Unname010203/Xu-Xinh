@@ -11,6 +11,7 @@ interface GeminiApiKeyCardProps {
   rememberKey: boolean;
   keyRemembered: boolean;
   hasGemini: boolean;
+  legacyKey: boolean;
   keyError: string | null;
   busy: boolean;
   checking?: boolean;
@@ -27,6 +28,7 @@ export function GeminiApiKeyCard({
   rememberKey,
   keyRemembered,
   hasGemini,
+  legacyKey,
   keyError,
   busy,
   checking = false,
@@ -83,6 +85,13 @@ export function GeminiApiKeyCard({
           "Gemini chưa bật"
         )}
       </p>
+
+      {legacyKey && (
+        <p className="bg-warning-container text-on-warning-container text-label-md px-gutter-md py-gutter-sm rounded-lg">
+          Trình duyệt còn lưu khoá cũ và Xu Xinh không dùng khoá này. Hãy nhập
+          lại khoá mới hoặc chọn "Xoá khoá" để xoá bản cũ.
+        </p>
+      )}
 
       <form
         noValidate
@@ -158,10 +167,23 @@ export function GeminiApiKeyCard({
               className="text-on-primary-soft mt-0.5 size-4.5 shrink-0"
               aria-hidden="true"
             />
-            <p className="text-label-md text-on-surface-variant font-normal">
-              Khoá chỉ được lưu trên trình duyệt của bạn. Khi bật Gemini, chỉ mô
-              tả khoản chi được gửi cho AI, không gửi thông tin cá nhân.
-            </p>
+            <div className="text-label-md text-on-surface-variant gap-gutter-xs flex flex-col font-normal">
+              <p>
+                <strong className="font-semibold">
+                  Khoá API không được mã hoá.
+                </strong>{" "}
+                Khoá chỉ được lưu trên trình duyệt của bạn; bạn chịu trách nhiệm
+                bảo mật khoá và thiết bị của mình. Hãy bật khoá màn hình và chỉ
+                ghi nhớ khoá trên thiết bị cá nhân.
+              </p>
+              <p>
+                Khi bật Gemini, Google nhận mô tả khoản chi để phân loại. Để gợi
+                ý bài học, Google nhận các lựa chọn trong khảo sát (nếu có),
+                khẩu vị và thống kê chi tiêu, ngân sách tháng này dưới dạng tần
+                suất, tỷ lệ — không kèm số tiền cụ thể, ngày hay mô tả từng
+                khoản chi.
+              </p>
+            </div>
           </div>
         </div>
 
@@ -178,7 +200,7 @@ export function GeminiApiKeyCard({
             type="button"
             variant="secondary"
             onClick={onClear}
-            disabled={isBusy || (!hasGemini && !geminiInput)}
+            disabled={isBusy || (!hasGemini && !legacyKey && !geminiInput)}
           >
             Xoá khoá
           </Button>

@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { LESSONS } from "../data/lessons.ts";
-import { getKey } from "../services/apiKey.ts";
+import {
+  getKey,
+  getKeySession,
+  subscribeToKeyChanges,
+} from "../services/apiKey.ts";
 import { getBudgetWithExpenses } from "../services/budgetStorage.ts";
 import { getCompletedLessonIds } from "../services/lessonProgressStorage.ts";
 import { getSavedProfile } from "../services/tasteService.ts";
 import {
-  priorityLessonForTaste,
   recommendLessons,
+  priorityLessonForTaste,
 } from "../services/lessonService.ts";
 import {
   applyLessonPicks,
@@ -19,69 +23,41 @@ import {
 import { currentMonth } from "../utils/format.ts";
 
 type Request = ReturnType<typeof lessonRequest>;
+type Session = NonNullable<ReturnType<typeof getKeySession>>;
 
-const RECENT_TTL_MS = 5 * 60_000;
-
-// Dùng lại gợi ý khi đi từ kết quả khảo sát sang Bài học. Chỉ giữ trong bộ
-// nhớ của tab hiện tại, không ghi ra storage; khóa theo API key và prompt để
-// đổi khóa hay ngữ cảnh là không dùng nhầm kết quả cũ.
-const recent = new Map<string, { picks: LessonPick[]; expires: number }>();
-
-// apiKey.ts không có API phiên như bản backup: tự đọc khóa hiện tại mỗi lần
-// render/effect và kiểm tra lại trước khi áp kết quả.
-function currentApiKey(): string | null {
-  const key = getKey()?.trim();
-  return key ? key : null;
-}
-
-function recentKey(apiKey: string, prompt: string): string {
-  return `${apiKey}\n${prompt}`;
-}
-
-function readRecent(apiKey: string, prompt: string): LessonPick[] | undefined {
-  const key = recentKey(apiKey, prompt);
-  const cached = recent.get(key);
-  if (!cached) return undefined;
-  if (cached.expires <= Date.now()) {
-    recent.delete(key);
-    return undefined;
-  }
-  return cached.picks;
-}
-
-function writeRecent(apiKey: string, prompt: string, picks: LessonPick[]) {
-  const now = Date.now();
-  for (const [key, entry] of recent) {
-    if (entry.expires <= now) recent.delete(key);
-  }
-  recent.set(recentKey(apiKey, prompt), {
-    picks,
-    expires: now + RECENT_TTL_MS,
-  });
-}
+// Dùng lại gợi ý khi đi từ kết quả khảo sát sang Bài học. Không lưu ra trình duyệt.
+const recent = new WeakMap<
+  Session,
+  { prompt: string; picks: LessonPick[]; expires: number }
+>();
 
 async function loadPicks(
-  apiKey: string,
+  session: Session,
   request: Request,
   signal: AbortSignal,
   cacheOnly: boolean,
 ) {
-  const cached = readRecent(apiKey, request.prompt);
-  if (cached !== undefined) return cached;
+  const cached = recent.get(session);
+  if (cached?.prompt === request.prompt && cached.expires > Date.now())
+    return cached.picks;
   // Khi đọc và làm bài chỉ hiện gợi ý đã có, không gửi yêu cầu Gemini mới.
   if (cacheOnly) return undefined;
-  if (currentApiKey() !== apiKey) return null;
-  const picks = await getLessonPicks(request, { apiKey, signal });
-  if (picks && !signal.aborted && currentApiKey() === apiKey) {
-    writeRecent(apiKey, request.prompt, picks);
+  if (session !== getKeySession()) return null;
+  const picks = await getLessonPicks(request, { apiKey: getKey(), signal });
+  if (picks && !signal.aborted && session === getKeySession()) {
+    recent.set(session, {
+      prompt: request.prompt,
+      picks,
+      expires: Date.now() + 5 * 60_000,
+    });
   }
   return picks;
 }
 
 export function useLessonRecommendations({ cacheOnly = false } = {}) {
   const month = currentMonth();
-  const apiKey = currentApiKey();
-  const enabled = apiKey !== null;
+  const session = useSyncExternalStore(subscribeToKeyChanges, getKeySession);
+  const enabled = session !== null;
   const profile = useLiveQuery(getSavedProfile);
   const data = useLiveQuery(
     () => getBudgetWithExpenses(month, { includeWithoutBudget: enabled }),
@@ -115,29 +91,29 @@ export function useLessonRecommendations({ cacheOnly = false } = {}) {
 
   const request = useMemo(
     () =>
-      ready && context && apiKey
+      ready && context && enabled
         ? lessonRequest(context, LESSONS, completedSet)
         : null,
-    [ready, context, apiKey, completedSet],
+    [ready, context, enabled, completedSet],
   );
   const [attempt, setAttempt] = useState(0);
   const [response, setResponse] = useState<{
-    apiKey: string;
+    session: Session;
     request: Request;
     attempt: number;
     picks: LessonPick[] | null;
   } | null>(null);
 
   useEffect(() => {
-    if (!apiKey || !request) return;
+    if (!session || !request) return;
     const controller = new AbortController();
     // Chờ dữ liệu ổn định khi thay đổi nhiều khoản chi hoặc chuyển trang nhanh.
     const timer = setTimeout(() => {
-      void loadPicks(apiKey, request, controller.signal, cacheOnly).then(
+      void loadPicks(session, request, controller.signal, cacheOnly).then(
         (picks) => {
           if (picks === undefined) return;
-          if (!controller.signal.aborted && currentApiKey() === apiKey) {
-            setResponse({ apiKey, request, attempt, picks });
+          if (!controller.signal.aborted && session === getKeySession()) {
+            setResponse({ session, request, attempt, picks });
           }
         },
       );
@@ -146,11 +122,11 @@ export function useLessonRecommendations({ cacheOnly = false } = {}) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [apiKey, request, attempt, cacheOnly]);
+  }, [session, request, attempt, cacheOnly]);
 
   const current =
     response &&
-    response.apiKey === apiKey &&
+    response.session === session &&
     response.request === request &&
     response.attempt === attempt
       ? response
@@ -172,7 +148,7 @@ export function useLessonRecommendations({ cacheOnly = false } = {}) {
     recommendations,
     featured,
     completedSet,
-    pending: Boolean(!cacheOnly && apiKey && request && !current),
+    pending: Boolean(!cacheOnly && session && request && !current),
     failed: current?.picks === null,
     retry: () => setAttempt((value) => value + 1),
   };

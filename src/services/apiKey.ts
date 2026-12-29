@@ -3,69 +3,123 @@
 // dùng chọn "Ghi nhớ trên máy" (remember = true). Key không được đưa vào
 // file sao lưu, URL hay log.
 
-const GEMINI_KEY_NAME = "xuxinh.geminiKey";
+// Tên mới để không tự kích hoạt khóa cũ khi chưa có sự đồng ý.
+const keyName = "xuxinh.geminiKey.v2";
+const legacyName = "xuxinh.geminiKey";
+const stores = ["sessionStorage", "localStorage"] as const;
+type KeyStore = (typeof stores)[number];
 
-function getStoredKey(name: string): string | null {
+function readStoredKey(store: KeyStore, name: string) {
   try {
-    return sessionStorage.getItem(name) ?? localStorage.getItem(name);
+    return globalThis[store].getItem(name);
   } catch {
+    // Trình duyệt có thể chặn riêng từng loại bộ nhớ.
     return null;
   }
 }
 
-// Luôn cố xoá ở cả hai kho, kể cả khi một kho ném lỗi. Trả về false nếu
-// trình duyệt chặn xoá ở ít nhất một kho để nơi gọi báo cho người dùng.
-function clearStoredKey(name: string): boolean {
-  let cleared = true;
-  try {
-    sessionStorage.removeItem(name);
-  } catch {
-    cleared = false;
+function readKey() {
+  for (const store of stores) {
+    const key = readStoredKey(store, keyName)?.trim();
+    if (key) return { key, store };
   }
-  try {
-    localStorage.removeItem(name);
-  } catch {
-    cleared = false;
-  }
-  return cleared;
+  return null;
 }
 
-function saveStoredKey(name: string, key: string, remember: boolean): boolean {
-  const trimmed = key.trim();
-  const cleared = clearStoredKey(name);
-  if (!trimmed) return cleared;
-  try {
-    (remember ? localStorage : sessionStorage).setItem(name, trimmed);
-  } catch {
-    // Bỏ qua: storage không khả dụng thì lần sau coi như chưa lưu key
-  }
-  return cleared;
+export const getKey = () => readKey()?.key ?? null;
+export const getKeyStorage = () => readKey()?.store ?? null;
+export const hasKey = () => readKey() !== null;
+
+// Dấu hiệu phiên để làm mới gợi ý khi đổi khóa, không giữ API key trong React.
+let session = { enabled: true };
+const subscribers = new Set<() => void>();
+
+function keyChanged() {
+  session = { enabled: true };
+  subscribers.forEach((notify) => notify());
 }
 
-function isRememberedKey(name: string): boolean {
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key === keyName || event.key === null) keyChanged();
+  });
+}
+
+export function subscribeToKeyChanges(notify: () => void) {
+  subscribers.add(notify);
+  return () => {
+    subscribers.delete(notify);
+  };
+}
+
+export const getKeySession = () => (hasKey() ? session : null);
+
+export function hasLegacyKey() {
+  return stores.some((store) => readStoredKey(store, legacyName) !== null);
+}
+
+function removeStoredKey(store: KeyStore, name: string) {
   try {
-    return localStorage.getItem(name) !== null;
+    globalThis[store].removeItem(name);
+    return true;
   } catch {
     return false;
   }
 }
 
-// Gemini — key chính (và là nhà cung cấp AI duy nhất của vòng này)
-export const getKey = () => getStoredKey(GEMINI_KEY_NAME);
-
-// remember mặc định false (chỉ sessionStorage) — người dùng bật "Ghi nhớ
-// trên máy này" ở Cài đặt thì truyền remember = true.
-export function saveKey(key: string, remember = false): boolean {
-  return saveStoredKey(GEMINI_KEY_NAME, key, remember);
+export function clearKey() {
+  let cleared = true;
+  for (const store of stores) {
+    if (!removeStoredKey(store, keyName)) cleared = false;
+    if (!removeStoredKey(store, legacyName)) cleared = false;
+  }
+  keyChanged();
+  return cleared;
 }
 
-export function clearKey(): boolean {
-  return clearStoredKey(GEMINI_KEY_NAME);
+// Chỉ kiểm tra định dạng tại chỗ. Nhập khóa chưa gửi yêu cầu đến Google.
+export function geminiKeyError(input: string): string | null {
+  const key = input.trim();
+  if (!key) return "Chưa nhập Gemini API key.";
+  if (!/^[!-~]+$/.test(key) || key.includes("://")) {
+    return "Chỉ nhập API key, không kèm đường dẫn hay khoảng trắng.";
+  }
+  return null;
 }
 
-export const hasKey = () => getKey() !== null;
-export const isKeyRemembered = () => isRememberedKey(GEMINI_KEY_NAME);
+export function saveKey(key: string, remember = false) {
+  const trimmed = key.trim();
+  if (!trimmed) return clearKey();
+  if (geminiKeyError(trimmed)) return false;
 
-export function clearAllKeys(): boolean {
-  return clearKey();
+  const target = remember ? "localStorage" : "sessionStorage";
+  const other = remember ? "sessionStorage" : "localStorage";
+  for (const store of stores) {
+    if (
+      readStoredKey(store, legacyName) !== null &&
+      !removeStoredKey(store, legacyName)
+    )
+      return false;
+  }
+  try {
+    globalThis[target].setItem(keyName, trimmed);
+  } catch {
+    return false;
+  }
+  // Chỉ bỏ bản đang dùng sau khi ghi thành công, tránh mất khóa khi đổi chế độ.
+  if (
+    readStoredKey(other, keyName) !== null &&
+    !removeStoredKey(other, keyName)
+  ) {
+    removeStoredKey(target, keyName);
+    keyChanged();
+    return false;
+  }
+  keyChanged();
+  return true;
 }
+
+// Giữ tương thích với các nơi đang dùng isKeyRemembered() của main.
+export const isKeyRemembered = () => getKeyStorage() === "localStorage";
+
+export const clearAllKeys = clearKey;
