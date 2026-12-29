@@ -19,7 +19,7 @@ const sources: Source[] = [
     topic: "Đầu tư",
     summary:
       "Tìm hiểu cách OECD đánh giá năng lực tài chính và so sánh năm kênh đầu tư dành cho sinh viên.",
-    minutes: 14,
+    minutes: 18,
     audio:
       "/audio/lessons/bai-hoc-nang-luc-tai-chinh-oecd-va-dau-tu-sinh-vien-acb.m4a",
     audioSeconds: 1057,
@@ -297,7 +297,7 @@ const sources: Source[] = [
     topic: "Kiến thức nền",
     summary:
       "Đối chiếu kiến thức, hành vi và thái độ tài chính với cách bạn quản lý tiền hằng ngày.",
-    minutes: 16,
+    minutes: 18,
     audio: "/audio/lessons/bai-hoc-nang-luc-va-quan-ly-tai-chinh-ca-nhan.m4a",
     audioSeconds: 1066,
     tasteTags: ["balanced"],
@@ -620,7 +620,7 @@ const sources: Source[] = [
     topic: "OECD",
     summary:
       "Khám phá cách OECD đo lường năng lực tài chính và khả năng tiếp cận dịch vụ tài chính.",
-    minutes: 15,
+    minutes: 25,
     audio: "/audio/lessons/bai-hoc-oecd-2016-2022-nang-luc-tai-chinh.m4a",
     audioSeconds: 1479,
     tasteTags: ["balanced"],
@@ -978,7 +978,7 @@ const sources: Source[] = [
     topic: "Thanh toán",
     summary:
       "Tìm hiểu cách thanh toán qua ví và thẻ, theo dõi giao dịch và bảo vệ tài khoản.",
-    minutes: 15,
+    minutes: 21,
     audio: "/audio/lessons/quan-ly-chi-tieu-bang-vi-dien-tu-va-the.m4a",
     audioSeconds: 1264,
     tasteTags: ["relaxed"],
@@ -1261,7 +1261,7 @@ const sources: Source[] = [
     topic: "Ngân sách",
     summary:
       "Lập kế hoạch chi tiêu, theo dõi các khoản phát sinh và nhận diện những sai lầm thường gặp.",
-    minutes: 15,
+    minutes: 20,
     audio: "/audio/lessons/quan-ly-chi-tieu-va-tai-chinh-ca-nhan.m4a",
     audioSeconds: 1195,
     tasteTags: ["relaxed"],
@@ -1624,7 +1624,7 @@ const sources: Source[] = [
     topic: "Tiết kiệm",
     summary:
       "So sánh các cách tích lũy và chọn thói quen tiết kiệm phù hợp với sinh hoạt hằng ngày.",
-    minutes: 16,
+    minutes: 17,
     audio: "/audio/lessons/quan-ly-chi-tieu-va-tiet-kiem-thong-minh.m4a",
     audioSeconds: 1005,
     tasteTags: ["saving"],
@@ -2006,7 +2006,7 @@ const sources: Source[] = [
     topic: "Phân bổ tiền",
     summary:
       "Chia thu nhập vào sáu quỹ cho nhu cầu thiết yếu, tiết kiệm, học tập, hưởng thụ, đầu tư và cho đi.",
-    minutes: 14,
+    minutes: 20,
     audio: "/audio/lessons/quy-tac-6-chiec-lo-quan-ly-tai-chinh-ca-nhan.m4a",
     audioSeconds: 1226,
     tasteTags: ["balanced"],

@@ -233,7 +233,9 @@ export function LessonDetail({
                     <ReadingBlock key={i} block={block} />
                   ))
                 ) : (
-                  <Body>{section.body}</Body>
+                  <p className="text-body-md text-on-surface-variant font-normal">
+                    {section.body}
+                  </p>
                 )}
                 {section.quiz && (
                   <LessonQuiz

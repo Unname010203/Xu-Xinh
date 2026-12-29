@@ -23,7 +23,8 @@ export const LESSONS: Lesson[] = [
     ],
     tasteTags: ["balanced"],
     categoryTags: [],
-    minutes: 5,
+    minutes: 2,
+    audio: "/audio/lessons/quy-tac-50-30-20.m4a",
   },
   ...driveLessons,
 ];
