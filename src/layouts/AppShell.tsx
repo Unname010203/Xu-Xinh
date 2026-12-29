@@ -118,7 +118,7 @@ export default function AppShell() {
           <NavLink
             to="/expenses?new=1"
             aria-label="Thêm khoản chi"
-            className="bg-primary from-primary-start to-primary-end text-on-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-linear-to-r font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+            className="bg-primary from-primary-start to-primary-end text-on-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-linear-to-r text-sm font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
           >
             <Plus className="size-5" aria-hidden />
             Thêm khoản chi
@@ -162,7 +162,7 @@ export default function AppShell() {
                 Đã học{" "}
                 {completedLessonIds === undefined
                   ? "—"
-                  : `${completedCount}/${LESSON_COUNT}`}
+                  : `${completedCount}/${LESSON_COUNT}`}{" "}
                 bài
               </span>
               <span
