@@ -8,7 +8,7 @@ import {
 } from "../../services/budgetPlans.ts";
 import { Button, IconButton, InputField, Label, Title } from "../ui/index.ts";
 import { type Category } from "../../utils/db.ts";
-import { VND_FORMATTER, formatMonthLabel } from "../../utils/format.ts";
+import { formatAmount, formatMonthLabel } from "../../utils/format.ts";
 import { BudgetModalShell } from "./BudgetModalShell.tsx";
 import { LimitGroup } from "./LimitGroup.tsx";
 import { PlanPreview } from "./PlanPreview.tsx";
@@ -203,7 +203,7 @@ export function BudgetFormPanel({
                     readOnly={!!method}
                     value={
                       method && limitInputs[category]
-                        ? VND_FORMATTER.format(Number(limitInputs[category]))
+                        ? formatAmount(Number(limitInputs[category]))
                         : limitInputs[category]
                     }
                     onChange={(event) =>
