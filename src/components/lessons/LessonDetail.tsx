@@ -14,6 +14,8 @@ import type {
 import { TASTE_PROFILES } from "../../services/tasteService.ts";
 import { Body, Button, Label, Title } from "../ui/index.ts";
 import { AudioPlayer } from "./AudioPlayer.tsx";
+import { FormulaCallout } from "./FormulaCallout.tsx";
+import { formatMathSubscripts, isFormulaCallout } from "./formulaHelpers.tsx";
 import { LessonQuiz } from "./LessonQuiz.tsx";
 import { LessonReferences } from "./LessonReferences.tsx";
 import { ReasonList } from "./ReasonList.tsx";
@@ -23,12 +25,17 @@ function ReadingBlock({ block }: { block: LessonBlock }) {
   if (block.kind === "sub")
     return <h4 className="text-title-md mt-4 font-semibold">{block.text}</h4>;
   if (block.kind === "table") {
-    if (block.rows[0]?.length === 1)
+    if (block.rows[0]?.length === 1) {
+      const content = block.rows.flat().join("\n");
+      if (isFormulaCallout(content)) {
+        return <FormulaCallout text={content} />;
+      }
       return (
         <aside className="bg-primary-soft text-on-primary-soft rounded-xl p-4 whitespace-pre-line">
-          {block.rows.flat().join("\n")}
+          {formatMathSubscripts(content)}
         </aside>
       );
+    }
     return (
       <div
         className="border-outline-variant overflow-x-auto rounded-xl border"
@@ -52,7 +59,7 @@ function ReadingBlock({ block }: { block: LessonBlock }) {
                       key={j}
                       className="min-w-32 p-3 align-top whitespace-pre-line"
                     >
-                      {cell}
+                      {formatMathSubscripts(cell)}
                     </Cell>
                   );
                 })}
@@ -126,7 +133,7 @@ export function LessonDetail({
               {topic}
             </span>
             <span
-              className={`${CHIP_CLASSES} bg-surface-container-lowest/90 text-on-surface-variant tabular-nums shadow-elevation-1`}
+              className={`${CHIP_CLASSES} bg-surface-container-lowest/90 text-on-surface-variant shadow-elevation-1 tabular-nums`}
             >
               <Headphones
                 className="text-primary size-4 shrink-0"
@@ -153,7 +160,7 @@ export function LessonDetail({
 
           <div className="gap-gutter-md flex items-center">
             <span
-              className="bg-surface-container-lowest/95 text-primary inline-flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-elevation-2 sm:size-16"
+              className="bg-surface-container-lowest/95 text-primary shadow-elevation-2 inline-flex size-14 shrink-0 items-center justify-center rounded-2xl sm:size-16"
               aria-hidden="true"
             >
               <TopicIcon className="size-7 shrink-0 sm:size-8" />
@@ -186,7 +193,8 @@ export function LessonDetail({
             <AudioPlayer audioSrc={lesson.audio} title="Nghe bài học" />
           )}
 
-          {(lesson.audio || lesson.sections.some((section) => section.quiz)) && (
+          {(lesson.audio ||
+            lesson.sections.some((section) => section.quiz)) && (
             <nav aria-label="Mục lục" className="flex flex-wrap gap-2">
               {lesson.sections.map((part, i) => (
                 <button
