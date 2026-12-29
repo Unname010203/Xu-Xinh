@@ -4,7 +4,7 @@ import { RouterProvider } from "react-router/dom";
 import { z } from "zod";
 import "./index.css";
 import AppShell from "./layouts/AppShell.tsx";
-import { RouteHydrateFallback } from "./components/RouteHydrateFallback.tsx";
+import { LoadingScreen } from "./components/LoadingScreen.tsx";
 
 // CSP khi build cấm eval nên bảo zod chạy chế độ jitless
 z.config({ jitless: true });
@@ -14,7 +14,7 @@ z.config({ jitless: true });
 const router = createBrowserRouter([
   {
     element: <AppShell />,
-    HydrateFallback: RouteHydrateFallback,
+    HydrateFallback: LoadingScreen,
     children: [
       {
         index: true,
@@ -46,31 +46,32 @@ const router = createBrowserRouter([
           Component: (await import("./pages/SettingsPage.tsx")).default,
         }),
       },
+      // Đường dẫn không khớp bất kỳ route nào: hiện trang 404 tiếng Việt
+      // bên trong AppShell để người dùng luôn có sidebar/thanh điều hướng thoát ra.
+      // Các đường dẫn tĩnh cấp cao (/welcome, /survey) vẫn được ưu tiên xếp hạng
+      // cao hơn splat `*` này.
+      {
+        path: "*",
+        lazy: async () => ({
+          Component: (await import("./pages/NotFoundPage.tsx")).default,
+        }),
+      },
     ],
   },
   // Chào mừng (bước 1/2) và khảo sát khẩu vị (bước 2/2) là luồng onboarding
   // độc lập, không nằm trong shell chính
   {
     path: "welcome",
-    HydrateFallback: RouteHydrateFallback,
+    HydrateFallback: LoadingScreen,
     lazy: async () => ({
       Component: (await import("./pages/WelcomePage.tsx")).default,
     }),
   },
   {
     path: "survey",
-    HydrateFallback: RouteHydrateFallback,
+    HydrateFallback: LoadingScreen,
     lazy: async () => ({
       Component: (await import("./pages/TasteSurveyPage.tsx")).default,
-    }),
-  },
-  // Đường dẫn không khớp bất kỳ route nào: hiện trang 404 tiếng Việt thay vì
-  // màn hình lỗi mặc định của React Router.
-  {
-    path: "*",
-    HydrateFallback: RouteHydrateFallback,
-    lazy: async () => ({
-      Component: (await import("./pages/NotFoundPage.tsx")).default,
     }),
   },
 ]);

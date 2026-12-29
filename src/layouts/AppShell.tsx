@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
-import { LogoMark } from "../components/ui/Logo.tsx";
+import { LoadingScreen } from "../components/LoadingScreen.tsx";
 import { LESSON_COUNT } from "../data/lessonCount.ts";
 import { getCompletedLessonIds } from "../services/lessonProgressStorage.ts";
 import { getSavedProfile } from "../services/tasteService.ts";
@@ -13,19 +13,6 @@ import { Sidebar } from "./Sidebar.tsx";
  *   nhóm Chi tiêu/Học tập, thẻ tiến độ học và Cài đặt ở cuối.
  * - Điện thoại: thanh trên cùng + thanh dưới đáy kèm nút `+` nổi ở giữa.
  */
-function LoadingScreen() {
-  return (
-    <div className="bg-background text-on-surface grid min-h-screen place-items-center font-sans">
-      <div className="gap-gutter-sm flex flex-col items-center">
-        <LogoMark className="size-12" />
-        <span className="text-body-md text-on-surface-variant">
-          Đang tải...
-        </span>
-      </div>
-    </div>
-  );
-}
-
 export default function AppShell() {
   // Cổng vào lần đầu: chưa có profile (chưa làm khảo sát và chưa bỏ qua)
   // thì đẩy sang /welcome (bước 1/2 kết nối AI) trước khi vào khảo sát.

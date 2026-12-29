@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
+import { LoadingScreen } from "../components/LoadingScreen.tsx";
 import { LessonDetail } from "../components/lessons/LessonDetail.tsx";
 import { LessonEmptyState } from "../components/lessons/LessonEmptyState.tsx";
 import { LessonProgressCard } from "../components/lessons/LessonProgressCard.tsx";
@@ -208,12 +209,7 @@ export default function LessonsPage() {
       )}
 
       {!ready ? (
-        <p
-          role="status"
-          className="text-body-md text-on-surface-variant font-normal"
-        >
-          Đang tải bài học...
-        </p>
+        <LoadingScreen variant="inline" label="Đang tải bài học…" />
       ) : (
         <>
           {LESSONS.length > 0 && (

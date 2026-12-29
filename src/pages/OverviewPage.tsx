@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router";
 import { ArrowRight, Plus } from "lucide-react";
+import { LoadingScreen } from "../components/LoadingScreen.tsx";
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { BudgetStatusCard } from "../components/overview/BudgetStatusCard.tsx";
 import { CategoryBreakdownCard } from "../components/overview/CategoryBreakdownCard.tsx";
@@ -36,11 +37,7 @@ import {
   getSavedProfile,
 } from "../services/tasteService.ts";
 import { CATEGORIES, db } from "../utils/db.ts";
-import {
-  currentMonth,
-  formatMonthLabel,
-  formatVnd,
-} from "../utils/format.ts";
+import { currentMonth, formatMonthLabel, formatVnd } from "../utils/format.ts";
 
 // Trang Tổng quan theo Stitch (project 6161199684367079146):
 // Mọi con số tổng chi, ngân sách, dự báo và trạng thái lấy từ service thuần
@@ -159,7 +156,7 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
       {/* Khi Dự báo có biểu đồ tích luỹ (cao hơn), đặt Trạng thái ngân sách
           dưới Tổng chi để hai cột cân chiều cao; lúc chưa có biểu đồ thì giữ
           cạnh Dự báo. Dùng `contents` dưới lg để mobile giữ nguyên thứ tự cũ. */}
-      <div className="contents lg:col-span-7 lg:flex lg:flex-col lg:gap-gutter-lg">
+      <div className="lg:gap-gutter-lg contents lg:col-span-7 lg:flex lg:flex-col">
         <TotalSpendCard
           used={used}
           budget={budget}
@@ -182,7 +179,7 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
         )}
       </div>
 
-      <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:gap-gutter-lg">
+      <div className="lg:gap-gutter-lg contents lg:col-span-5 lg:flex lg:flex-col">
         <ForecastCard
           total={total}
           monthNumber={monthNumber}
@@ -262,12 +259,7 @@ export default function OverviewPage() {
       </header>
 
       {data === undefined ? (
-        <p
-          role="status"
-          className="text-body-md text-on-surface-variant font-normal"
-        >
-          Đang tải...
-        </p>
+        <LoadingScreen variant="inline" />
       ) : (
         <OverviewDashboard month={month} data={data} />
       )}

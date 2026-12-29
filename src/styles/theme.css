@@ -100,17 +100,14 @@
    */
   --shadow-elevation-1: 0 1px 2px rgba(26, 26, 26, 0.05);
   --shadow-elevation-2:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 1px 2px rgba(26, 26, 26, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(26, 26, 26, 0.04),
     0 6px 16px -4px rgba(26, 26, 26, 0.06),
     0 18px 36px -12px rgba(26, 26, 26, 0.08);
   --shadow-elevation-3:
-    0 4px 8px rgba(26, 26, 26, 0.06),
-    0 16px 32px -8px rgba(26, 26, 26, 0.12),
+    0 4px 8px rgba(26, 26, 26, 0.06), 0 16px 32px -8px rgba(26, 26, 26, 0.12),
     0 32px 64px -16px rgba(26, 26, 26, 0.16);
   --shadow-elevation-3-orange:
-    0 2px 6px rgba(201, 59, 0, 0.16),
-    0 12px 28px -6px rgba(255, 77, 0, 0.26),
+    0 2px 6px rgba(201, 59, 0, 0.16), 0 12px 28px -6px rgba(255, 77, 0, 0.26),
     0 24px 48px -12px rgba(255, 77, 0, 0.2);
 
   /*
@@ -121,9 +118,12 @@
     var(--motion-ease-standard);
   --animate-sheet-up: sheet-up var(--motion-sheet-enter-duration)
     var(--motion-ease-out);
-  --animate-toast-in: toast-in var(--motion-toast-duration) var(--motion-ease-out);
+  --animate-toast-in: toast-in var(--motion-toast-duration)
+    var(--motion-ease-out);
   --animate-fade-in: fade-in var(--motion-modal-duration)
     var(--motion-ease-standard);
+  --animate-loading-slide: loading-slide 1.2s var(--motion-ease-standard)
+    infinite;
 
   /* modal/dialog: mờ dần + phóng nhẹ từ scale(0.96) lên 1 */
   @keyframes modal-in {
@@ -168,6 +168,16 @@
       opacity: 1;
     }
   }
+
+  /* thanh tải ngang ở LoadingScreen: trượt liên tục từ trái sang phải */
+  @keyframes loading-slide {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(300%);
+    }
+  }
 }
 
 /*
@@ -175,7 +185,7 @@
  * được sinh vào CSS build để các phần sau dùng ngay không cần khai báo lại.
  */
 @source inline(
-  "shadow-elevation-1 shadow-elevation-2 shadow-elevation-3 shadow-elevation-3-orange gap-gutter-12 p-gutter-12 animate-modal-in animate-sheet-up animate-toast-in animate-fade-in"
+  "shadow-elevation-1 shadow-elevation-2 shadow-elevation-3 shadow-elevation-3-orange gap-gutter-12 p-gutter-12 animate-modal-in animate-sheet-up animate-toast-in animate-fade-in animate-loading-slide"
 );
 
 /* Motion — dùng qua `duration-(--motion-...)` hoặc transition mặc định */

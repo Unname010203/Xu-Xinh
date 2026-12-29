@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt$|llms\\.txt$|\\.well-known/ard\\.json$).*)",
+      "source": "/((?!robots\\.txt$|llms\\.txt$|\\.well-known/ard\\.json$|assets/|fonts/|logo/|mascot/|audio/).*)",
       "destination": "/index.html"
     }
   ]

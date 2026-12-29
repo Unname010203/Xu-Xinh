@@ -6,6 +6,7 @@ import {
   type SubmitEvent,
 } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { LoadingScreen } from "../components/LoadingScreen.tsx";
 import { BudgetEmptyState } from "../components/budget/BudgetEmptyState.tsx";
 import { BudgetFormPanel } from "../components/budget/BudgetFormPanel.tsx";
 import { BudgetOverview } from "../components/budget/BudgetOverview.tsx";
@@ -79,20 +80,16 @@ export default function BudgetPage() {
   const dismissToast = useCallback(() => setToastMessage(null), []);
 
   const data = useLiveQuery(async () => {
-    const [budget, allExpenses, allBudgets, fixedExpenses] = await Promise.all(
-      [
-        getBudget(month),
-        db.expenses.toArray(),
-        db.budgets.toArray(),
-        listFixedExpenses(month),
-      ],
-    );
+    const [budget, allExpenses, allBudgets, fixedExpenses] = await Promise.all([
+      getBudget(month),
+      db.expenses.toArray(),
+      db.budgets.toArray(),
+      listFixedExpenses(month),
+    ]);
     return {
       month,
       budget,
-      expenses: allExpenses.filter((expense) =>
-        expense.date.startsWith(month),
-      ),
+      expenses: allExpenses.filter((expense) => expense.date.startsWith(month)),
       budgets: allBudgets,
       budgetMonths: allBudgets.map((item) => item.month),
       expenseMonths: Array.from(
@@ -296,7 +293,9 @@ export default function BudgetPage() {
     try {
       await saveBudget(parsed.data);
       resetFormFields();
-      setToastMessage(`Đã lưu ngân sách tháng ${formatMonthLabel(savedMonth)}.`);
+      setToastMessage(
+        `Đã lưu ngân sách tháng ${formatMonthLabel(savedMonth)}.`,
+      );
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -418,17 +417,9 @@ export default function BudgetPage() {
         )}
 
         {dataForMonth === undefined ? (
-          <p
-            role="status"
-            className="text-body-md text-on-surface-variant font-normal"
-          >
-            Đang tải ngân sách...
-          </p>
+          <LoadingScreen variant="inline" label="Đang tải ngân sách…" />
         ) : dataForMonth.budget === null ? (
-          <BudgetEmptyState
-            onStart={() => openForm(null)}
-            disabled={busy}
-          />
+          <BudgetEmptyState onStart={() => openForm(null)} disabled={busy} />
         ) : (
           <BudgetOverview
             budget={dataForMonth.budget}

@@ -9,6 +9,7 @@ import {
 import { useLiveQuery } from "dexie-react-hooks";
 import { useSearchParams } from "react-router";
 import { Plus } from "lucide-react";
+import { LoadingScreen } from "../components/LoadingScreen.tsx";
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { DeleteExpenseDialog } from "../components/expenses/DeleteExpenseDialog.tsx";
 import { ExpenseEmptyState } from "../components/expenses/ExpenseEmptyState.tsx";
@@ -69,9 +70,9 @@ export default function ExpensesPage() {
   const [thisMonth] = useState(() => currentMonth());
   const [monthFilter, setMonthFilter] = useState<string>(thisMonth);
   const [query, setQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<Category | typeof ALL_CATEGORIES>(
-    ALL_CATEGORIES,
-  );
+  const [categoryFilter, setCategoryFilter] = useState<
+    Category | typeof ALL_CATEGORIES
+  >(ALL_CATEGORIES);
 
   const [formMode, setFormMode] = useState<FormMode | null>(null);
   const [description, setDescription] = useState("");
@@ -110,7 +111,10 @@ export default function ExpensesPage() {
       expenses,
       months,
       usage: budget
-        ? usageFromTotals(sumByCategory(expenses, budget.month, "budget"), budget)
+        ? usageFromTotals(
+            sumByCategory(expenses, budget.month, "budget"),
+            budget,
+          )
         : null,
     };
   }, [monthFilter, thisMonth]);
@@ -412,12 +416,7 @@ export default function ExpensesPage() {
         )}
 
         {expenses === undefined ? (
-          <p
-            role="status"
-            className="text-body-md text-on-surface-variant font-normal"
-          >
-            Đang tải...
-          </p>
+          <LoadingScreen variant="inline" />
         ) : expenses.length === 0 ? (
           <ExpenseEmptyState
             title="Chưa có khoản chi nào"
