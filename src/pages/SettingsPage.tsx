@@ -14,7 +14,10 @@ import {
 } from "../services/aiPreference.ts";
 import {
   clearKey,
+  geminiKeyError,
+  getKey,
   hasKey,
+  hasLegacyKey,
   isKeyRemembered,
   saveKey,
 } from "../services/apiKey.ts";
@@ -44,10 +47,12 @@ const GEMINI_KEY_UNKNOWN_MESSAGE =
 export default function SettingsPage() {
   const navigate = useNavigate();
   const [geminiInput, setGeminiInput] = useState("");
+  const editingKey = geminiInput.length > 0;
   const [showKey, setShowKey] = useState(false);
   const [rememberKey, setRememberKey] = useState(() => isKeyRemembered());
   const [keyRemembered, setKeyRemembered] = useState(() => isKeyRemembered());
   const [hasGemini, setHasGemini] = useState(() => hasKey());
+  const [legacyKey, setLegacyKey] = useState(() => hasLegacyKey());
   const [keyError, setKeyError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -97,23 +102,51 @@ export default function SettingsPage() {
     }
   }
 
+  // Đồng bộ trạng thái khi người dùng bật hoặc xóa khóa ở thẻ khác.
+  useEffect(() => {
+    function syncStorage() {
+      setHasGemini(hasKey());
+      setKeyRemembered(isKeyRemembered());
+      setLegacyKey(hasLegacyKey());
+      if (!editingKey) setRememberKey(isKeyRemembered());
+    }
+    window.addEventListener("storage", syncStorage);
+    return () => window.removeEventListener("storage", syncStorage);
+  }, [editingKey]);
+
   function syncKeyState() {
     setHasGemini(hasKey());
     setKeyRemembered(isKeyRemembered());
     setRememberKey(isKeyRemembered());
+    setLegacyKey(hasLegacyKey());
+  }
+
+  function handleRememberChange(next: boolean) {
+    setMessage(null);
+    setError(null);
+    setKeyError(null);
+    // Chỉ chuyển khoá đang dùng; khoá đang nhập cần bấm Lưu để áp dụng.
+    if (hasGemini && !editingKey) {
+      const current = getKey();
+      if (!current || !saveKey(current, next)) {
+        syncKeyState();
+        setKeyError(
+          "Không đổi được cách lưu khoá. Hãy kiểm tra quyền lưu trữ của trình duyệt.",
+        );
+        return;
+      }
+      syncKeyState();
+      return;
+    }
+    setRememberKey(next);
   }
 
   async function handleSaveGemini() {
     if (busy || checkingKey) return;
     const key = geminiInput.trim();
-    if (!key) {
-      setKeyError("Chưa nhập khoá API Gemini.");
-      setError(null);
-      setMessage(null);
-      return;
-    }
-    if (!/^[!-~]+$/.test(key) || key.includes("://")) {
-      setKeyError("Chỉ nhập API key, không kèm đường dẫn hay khoảng trắng.");
+    const problem = geminiKeyError(geminiInput);
+    if (problem) {
+      setKeyError(problem);
       setError(null);
       setMessage(null);
       return;
@@ -135,22 +168,19 @@ export default function SettingsPage() {
         return;
       }
 
-      const cleared = saveKey(key, rememberKey);
+      const saved = saveKey(key, rememberKey);
       setKeyError(null);
-      setGeminiInput("");
       syncKeyState();
-      if (!hasKey()) {
+      if (!saved) {
         setMessage(null);
         setError(
-          "Không lưu được khoá API. Hãy kiểm tra quyền lưu trữ của trình duyệt.",
+          hasLegacyKey()
+            ? "Không thể xóa hết bản lưu cũ trong trình duyệt."
+            : "Không lưu được khoá API. Hãy kiểm tra quyền lưu trữ của trình duyệt.",
         );
         return;
       }
-      if (!cleared) {
-        setMessage(null);
-        setError("Không thể xóa hết bản lưu cũ trong trình duyệt.");
-        return;
-      }
+      setGeminiInput("");
       setError(null);
       setMessage(
         isKeyRemembered()
@@ -295,17 +325,19 @@ export default function SettingsPage() {
               rememberKey={rememberKey}
               keyRemembered={keyRemembered}
               hasGemini={hasGemini}
+              legacyKey={legacyKey}
               keyError={keyError}
               busy={busy}
               checking={checkingKey}
               onInputChange={(value) => {
                 setGeminiInput(value);
+                if (!value && hasKey()) setRememberKey(isKeyRemembered());
                 setKeyError(null);
                 setError(null);
                 setMessage(null);
               }}
               onToggleShowKey={() => setShowKey((prev) => !prev)}
-              onRememberKeyChange={setRememberKey}
+              onRememberKeyChange={handleRememberChange}
               onSave={handleSaveGemini}
               onClear={handleClearGemini}
             />
