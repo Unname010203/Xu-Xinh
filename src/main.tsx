@@ -5,6 +5,16 @@ import { z } from "zod";
 import "./index.css";
 import AppShell from "./layouts/AppShell.tsx";
 import { LoadingScreen } from "./components/LoadingScreen.tsx";
+import {
+  loadBudgetPage,
+  loadExpensesPage,
+  loadLessonsPage,
+  loadNotFoundPage,
+  loadOverviewPage,
+  loadSettingsPage,
+  loadTasteSurveyPage,
+  loadWelcomePage,
+} from "./routes/routeLoaders.ts";
 
 // CSP khi build cấm eval nên bảo zod chạy chế độ jitless
 z.config({ jitless: true });
@@ -19,31 +29,31 @@ const router = createBrowserRouter([
       {
         index: true,
         lazy: async () => ({
-          Component: (await import("./pages/OverviewPage.tsx")).default,
+          Component: (await loadOverviewPage()).default,
         }),
       },
       {
         path: "expenses",
         lazy: async () => ({
-          Component: (await import("./pages/ExpensesPage.tsx")).default,
+          Component: (await loadExpensesPage()).default,
         }),
       },
       {
         path: "budget",
         lazy: async () => ({
-          Component: (await import("./pages/BudgetPage.tsx")).default,
+          Component: (await loadBudgetPage()).default,
         }),
       },
       {
         path: "lessons",
         lazy: async () => ({
-          Component: (await import("./pages/LessonsPage.tsx")).default,
+          Component: (await loadLessonsPage()).default,
         }),
       },
       {
         path: "settings",
         lazy: async () => ({
-          Component: (await import("./pages/SettingsPage.tsx")).default,
+          Component: (await loadSettingsPage()).default,
         }),
       },
       // Đường dẫn không khớp bất kỳ route nào: hiện trang 404 tiếng Việt
@@ -53,7 +63,7 @@ const router = createBrowserRouter([
       {
         path: "*",
         lazy: async () => ({
-          Component: (await import("./pages/NotFoundPage.tsx")).default,
+          Component: (await loadNotFoundPage()).default,
         }),
       },
     ],
@@ -64,14 +74,14 @@ const router = createBrowserRouter([
     path: "welcome",
     HydrateFallback: LoadingScreen,
     lazy: async () => ({
-      Component: (await import("./pages/WelcomePage.tsx")).default,
+      Component: (await loadWelcomePage()).default,
     }),
   },
   {
     path: "survey",
     HydrateFallback: LoadingScreen,
     lazy: async () => ({
-      Component: (await import("./pages/TasteSurveyPage.tsx")).default,
+      Component: (await loadTasteSurveyPage()).default,
     }),
   },
 ]);

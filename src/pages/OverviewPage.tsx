@@ -1,13 +1,11 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router";
 import { ArrowRight, Plus } from "lucide-react";
 import { LoadingScreen } from "../components/LoadingScreen.tsx";
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { BudgetStatusCard } from "../components/overview/BudgetStatusCard.tsx";
-import { CategoryBreakdownCard } from "../components/overview/CategoryBreakdownCard.tsx";
 import { CategoryWarningsSection } from "../components/overview/CategoryWarningsSection.tsx";
-import { ForecastCard } from "../components/overview/ForecastCard.tsx";
 import { RecentExpensesCard } from "../components/overview/RecentExpensesCard.tsx";
 import { TotalSpendCard } from "../components/overview/TotalSpendCard.tsx";
 import {
@@ -21,7 +19,17 @@ import {
   Button,
   CATEGORY_CHIP_COLORS,
   Display,
+  SkeletonCard,
 } from "../components/ui/index.ts";
+
+const CategoryBreakdownCard = lazy(async () => ({
+  default: (await import("../components/overview/CategoryBreakdownCard.tsx"))
+    .CategoryBreakdownCard,
+}));
+const ForecastCard = lazy(async () => ({
+  default: (await import("../components/overview/ForecastCard.tsx"))
+    .ForecastCard,
+}));
 import {
   categoryStatusFromTotals,
   getBudgetStatus,
@@ -32,12 +40,11 @@ import {
   sumByCategory,
   totalSpending,
 } from "../services/forecastService.ts";
-import {
-  DEFAULT_TASTE_TYPE,
-  getSavedProfile,
-} from "../services/tasteService.ts";
+import { useAppShellContext } from "../layouts/appShellContext.ts";
+import { DEFAULT_TASTE_TYPE } from "../services/tasteService.ts";
 import { CATEGORIES, db } from "../utils/db.ts";
 import { currentMonth, formatMonthLabel, formatVnd } from "../utils/format.ts";
+import { readTabCache, writeTabCache } from "../utils/tabCache.ts";
 
 // Trang Tổng quan theo Stitch (project 6161199684367079146):
 // Mọi con số tổng chi, ngân sách, dự báo và trạng thái lấy từ service thuần
@@ -180,17 +187,23 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
       </div>
 
       <div className="lg:gap-gutter-lg contents lg:col-span-5 lg:flex lg:flex-col">
-        <ForecastCard
-          total={total}
-          monthNumber={monthNumber}
-          forecastedTotal={forecast.forecastedTotal}
-          fixedTotal={forecast.fixedTotal}
-          flexibleUsed={forecast.flexibleUsed}
-          daysInMonth={forecast.daysInMonth}
-          daysElapsed={forecast.daysElapsed}
-          cumulativeData={cumulativeData}
-          cumulativeTicks={cumulativeTicks}
-        />
+        <Suspense
+          fallback={
+            <SkeletonCard className="order-2 col-span-12 min-h-56 flex-1" />
+          }
+        >
+          <ForecastCard
+            total={total}
+            monthNumber={monthNumber}
+            forecastedTotal={forecast.forecastedTotal}
+            fixedTotal={forecast.fixedTotal}
+            flexibleUsed={forecast.flexibleUsed}
+            daysInMonth={forecast.daysInMonth}
+            daysElapsed={forecast.daysElapsed}
+            cumulativeData={cumulativeData}
+            cumulativeTicks={cumulativeTicks}
+          />
+        </Suspense>
 
         {!hasCumulativeChart && (
           <BudgetStatusCard
@@ -205,14 +218,20 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
 
       <CategoryWarningsSection warnings={warnings} />
 
-      <CategoryBreakdownCard
-        total={total}
-        monthNumber={monthNumber}
-        displayPercent={displayPercent}
-        breakdown={breakdown}
-        donutData={donutData}
-        donutAriaLabel={donutAriaLabel}
-      />
+      <Suspense
+        fallback={
+          <SkeletonCard className="order-5 col-span-12 min-h-72 xl:col-span-6" />
+        }
+      >
+        <CategoryBreakdownCard
+          total={total}
+          monthNumber={monthNumber}
+          displayPercent={displayPercent}
+          breakdown={breakdown}
+          donutData={donutData}
+          donutAriaLabel={donutAriaLabel}
+        />
+      </Suspense>
 
       <RecentExpensesCard recentExpenses={recentExpenses} />
     </div>
@@ -222,19 +241,22 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
 export default function OverviewPage() {
   const navigate = useNavigate();
   const [month] = useState(currentMonth);
+  const { profile } = useAppShellContext();
+  const cacheKey = `overview:${month}`;
+  const cached = readTabCache<OverviewData>(cacheKey);
 
-  const data = useLiveQuery<OverviewData>(async () => {
-    const [expenses, budget, profile] = await Promise.all([
+  const liveData = useLiveQuery<OverviewData>(async () => {
+    const [expenses, budget] = await Promise.all([
       db.expenses.toArray(),
       db.budgets.get(month),
-      getSavedProfile(),
     ]);
-    return {
+    return writeTabCache<OverviewData>(cacheKey, {
       expenses,
       budget: budget ?? null,
       tasteType: profile?.type ?? DEFAULT_TASTE_TYPE,
-    };
-  }, [month]);
+    });
+  }, [month, profile?.type, cacheKey]);
+  const data = liveData ?? cached;
 
   return (
     <section

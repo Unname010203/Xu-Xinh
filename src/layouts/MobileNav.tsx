@@ -1,5 +1,6 @@
 import { NavLink } from "react-router";
 import { Plus, Settings } from "lucide-react";
+import { preloadRoute } from "../routes/routeLoaders.ts";
 import { Brand } from "./Brand.tsx";
 import { NAV_ITEMS, type NavItem } from "./navConfig.ts";
 
@@ -8,6 +9,8 @@ function MobileNavItem({ item }: { item: NavItem }) {
     <NavLink
       to={item.to}
       end={item.end}
+      onMouseEnter={() => preloadRoute(item.to)}
+      onFocus={() => preloadRoute(item.to)}
       className={({ isActive }) =>
         [
           "py-gutter-sm text-label-md flex flex-col items-center gap-1",
@@ -30,6 +33,8 @@ export function MobileTopBar() {
       <NavLink
         to="/settings"
         aria-label="Cài đặt"
+        onMouseEnter={() => preloadRoute("/settings")}
+        onFocus={() => preloadRoute("/settings")}
         className="text-on-surface-variant hover:bg-secondary-container grid size-10 place-items-center rounded-full"
       >
         <Settings className="size-5" aria-hidden />
@@ -52,6 +57,8 @@ export function MobileBottomNav() {
           <NavLink
             to="/expenses?new=1"
             aria-label="Thêm khoản chi"
+            onMouseEnter={() => preloadRoute("/expenses")}
+            onFocus={() => preloadRoute("/expenses")}
             className="bg-primary from-primary-start to-primary-end text-on-primary shadow-elevation-3-orange grid size-12 -translate-y-4 place-items-center rounded-full bg-linear-to-r"
           >
             <Plus className="size-6" aria-hidden />

@@ -1,12 +1,12 @@
 import {
   useCallback,
-  useEffect,
   useState,
   type ChangeEvent,
   type SubmitEvent,
 } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { LoadingScreen } from "../components/LoadingScreen.tsx";
+import { useAppShellContext } from "../layouts/appShellContext.ts";
 import { BudgetEmptyState } from "../components/budget/BudgetEmptyState.tsx";
 import { BudgetFormPanel } from "../components/budget/BudgetFormPanel.tsx";
 import { BudgetOverview } from "../components/budget/BudgetOverview.tsx";
@@ -26,31 +26,39 @@ import { budgetSchema } from "../schema/budget.ts";
 import { allocateBudget, type Method } from "../services/budgetPlans.ts";
 import {
   deleteBudget,
-  getBudget,
-  listFixedExpenses,
   saveBudget,
+  selectFixedExpenses,
 } from "../services/budgetStorage.ts";
-import {
-  DEFAULT_TASTE_TYPE,
-  getSavedProfile,
-} from "../services/tasteService.ts";
+import { DEFAULT_TASTE_TYPE } from "../services/tasteService.ts";
 import {
   CATEGORIES,
   db,
   type Budget,
   type Category,
-  type SpendingType,
+  type Expense,
 } from "../utils/db.ts";
 import {
   MONTH_PATTERN,
   currentMonth,
   formatMonthLabel,
 } from "../utils/format.ts";
+import { readTabCache, writeTabCache } from "../utils/tabCache.ts";
+
+interface BudgetTabData {
+  month: string;
+  budget: Budget | null;
+  expenses: Expense[];
+  budgets: Budget[];
+  budgetMonths: string[];
+  expenseMonths: string[];
+  fixedExpenses: Expense[];
+}
 
 export default function BudgetPage() {
+  const { profile } = useAppShellContext();
   const [thisMonth] = useState(() => currentMonth());
   const [month, setMonth] = useState<string>(thisMonth);
-  const [tasteType, setTasteType] = useState<SpendingType>(DEFAULT_TASTE_TYPE);
+  const tasteType = profile?.type ?? DEFAULT_TASTE_TYPE;
 
   const [formOpen, setFormOpen] = useState(false);
   const [totalInput, setTotalInput] = useState("");
@@ -79,25 +87,31 @@ export default function BudgetPage() {
 
   const dismissToast = useCallback(() => setToastMessage(null), []);
 
-  const data = useLiveQuery(async () => {
-    const [budget, allExpenses, allBudgets, fixedExpenses] = await Promise.all([
-      getBudget(month),
+  const cacheKey = `budget:${month}`;
+  const cached = readTabCache<BudgetTabData>(cacheKey);
+
+  const liveData = useLiveQuery(async () => {
+    const [allExpenses, allBudgets] = await Promise.all([
       db.expenses.toArray(),
       db.budgets.toArray(),
-      listFixedExpenses(month),
     ]);
-    return {
+    const monthExpenses = allExpenses.filter((expense) =>
+      expense.date.startsWith(month),
+    );
+    const monthBudget = allBudgets.find((item) => item.month === month) ?? null;
+    return writeTabCache<BudgetTabData>(cacheKey, {
       month,
-      budget,
-      expenses: allExpenses.filter((expense) => expense.date.startsWith(month)),
+      budget: monthBudget,
+      expenses: monthExpenses,
       budgets: allBudgets,
       budgetMonths: allBudgets.map((item) => item.month),
       expenseMonths: Array.from(
         new Set(allExpenses.map((expense) => expense.date.slice(0, 7))),
       ),
-      fixedExpenses,
-    };
-  }, [month]);
+      fixedExpenses: selectFixedExpenses(monthExpenses),
+    });
+  }, [month, cacheKey]);
+  const data = liveData ?? cached;
 
   // Chỉ dùng kết quả của đúng tháng đang chọn để không hiển thị nhầm dữ liệu
   // tháng cũ trong lúc live query đang tải tháng mới.
@@ -114,24 +128,6 @@ export default function BudgetPage() {
   // lúc live query của tháng mới chưa trả về.
   const hasExistingBudget =
     data?.budgets.some((item) => item.month === month) ?? Boolean(budget);
-
-  // Đọc khẩu vị đã lưu một lần lúc mở trang; chưa khảo sát thì dùng Cân bằng.
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const profile = await getSavedProfile();
-        if (active && profile) {
-          setTasteType(profile.type);
-        }
-      } catch {
-        // Không đọc được hồ sơ thì giữ khẩu vị mặc định
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   function clearFieldError(key: "total" | Category) {
     setFieldErrors((prev) => {
