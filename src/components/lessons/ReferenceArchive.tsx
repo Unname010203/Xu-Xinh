@@ -21,7 +21,7 @@ export function ReferenceArchive() {
           <FileArchive aria-hidden="true" size={24} />
         </span>
         <div className="min-w-0 flex-auto">
-          <h3 className="text-title-md text-on-surface font-medium break-words">
+          <h3 className="text-title-md text-on-surface font-medium wrap-break-word">
             Tai-lieu-tham-khao.zip
           </h3>
           <p className="text-on-surface-variant mt-1 text-sm">

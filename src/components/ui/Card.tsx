@@ -1,19 +1,21 @@
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
-  ArrowRight,
-  CircleAlert,
-  Coins,
-  PiggyBank,
-  TriangleAlert,
-  type LucideIcon,
-} from "lucide-react";
-import { Button } from "./Button";
-import { cn } from "./cn";
+  ActionCard,
+  FeaturedOrangeCard,
+  InteractiveCard,
+  MetricCard,
+  type CardValueTone,
+} from "./cardVariants.tsx";
+
+export type { CardValueTone };
 
 export type CardVariant =
-  "featured-orange" | "elevated" | "outlined" | "action" | "interactive";
-
-export type CardValueTone = "default" | "on-primary" | "error";
+  | "featured-orange"
+  | "elevated"
+  | "outlined"
+  | "action"
+  | "interactive";
 
 interface CardDefaults {
   title: string;
@@ -59,15 +61,6 @@ const DEFAULTS: Record<CardVariant, CardDefaults> = {
       "Nhấn để mở chi tiết cách tích lũy quỹ khẩn cấp từ 10.000đ mỗi ngày.",
   },
 };
-
-const VALUE_TONE_CLASSES: Record<CardValueTone, string> = {
-  default: "text-on-surface",
-  "on-primary": "text-on-primary",
-  error: "text-error",
-};
-
-const STATUS_BADGE_BASE =
-  "inline-flex items-center gap-gutter-xs rounded-full px-gutter-sm py-gutter-xs text-label-md font-medium shrink-0";
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** Biến thể thẻ theo Stitch; mặc định `elevated`. */
@@ -126,207 +119,60 @@ export function Card({
   const resolvedActionLabel = actionLabel ?? copy.actionLabel ?? "Đọc bài học";
 
   if (variant === "featured-orange") {
-    const Icon = icon ?? Coins;
     return (
-      <article
+      <FeaturedOrangeCard
         {...rest}
-        className={cn(
-          "gap-gutter-md bg-primary from-primary-start to-primary-end p-gutter-lg text-on-primary relative flex flex-col justify-between overflow-hidden rounded-2xl bg-linear-to-br shadow-elevation-2",
-          className,
-        )}
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "radial-gradient(color-mix(in srgb, currentColor 28%, transparent) 1.5px, transparent 1.5px)",
-            backgroundSize: "14px 14px",
-          }}
-        />
-        <header className="gap-gutter-sm relative z-10 flex items-center justify-between">
-          <h3 className="text-title-lg text-on-primary font-medium">
-            {resolvedTitle}
-          </h3>
-          <Icon
-            className="text-on-primary size-5.5 shrink-0"
-            aria-hidden="true"
-          />
-        </header>
-        <div className="gap-gutter-xs relative z-10 flex flex-col">
-          <p className="text-headline-lg text-on-primary font-light tabular-nums">
-            {resolvedValue}
-          </p>
-          {resolvedDescription != null && (
-            <p className="text-body-md text-on-primary font-normal">
-              {resolvedDescription}
-            </p>
-          )}
-        </div>
-      </article>
+        title={resolvedTitle}
+        value={resolvedValue}
+        description={resolvedDescription}
+        icon={icon}
+        className={className}
+      />
     );
   }
 
   if (variant === "action") {
-    const resolvedBadge =
-      badge === undefined ? (
-        <span className="gap-gutter-xs bg-primary-soft px-gutter-sm py-gutter-xs text-label-md text-on-primary-soft inline-flex items-center rounded-full font-medium">
-          <Coins className="size-4 shrink-0" aria-hidden="true" />
-          <span>{copy.badgeLabel ?? "+20 Xu"}</span>
-        </span>
-      ) : (
-        badge
-      );
-
-    const primaryLinkClasses =
-      "inline-flex min-h-11 items-center justify-center gap-gutter-sm rounded-full bg-primary from-primary-start to-primary-end bg-linear-to-r px-gutter-lg py-gutter-sm text-label-lg font-medium text-on-primary shadow-elevation-1 transition-opacity duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none";
-
     return (
-      <article
+      <ActionCard
         {...rest}
-        className={cn(
-          "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col justify-between rounded-xl border shadow-elevation-2",
-          className,
-        )}
-      >
-        <div className="gap-gutter-sm flex flex-col">
-          <header className="gap-gutter-sm flex items-center justify-between">
-            <h3 className="text-title-lg text-on-surface font-medium">
-              {resolvedTitle}
-            </h3>
-            {resolvedBadge}
-          </header>
-          {resolvedDescription != null && (
-            <p className="text-body-md text-on-surface-variant font-normal">
-              {resolvedDescription}
-            </p>
-          )}
-        </div>
-        <footer className="gap-gutter-sm flex items-center justify-end">
-          {href ? (
-            <a href={href} onClick={onAction} className={primaryLinkClasses}>
-              <span>{resolvedActionLabel}</span>
-              <ArrowRight className="size-4.5 shrink-0" aria-hidden="true" />
-            </a>
-          ) : (
-            <Button variant="primary" onClick={onAction} showArrow>
-              {resolvedActionLabel}
-            </Button>
-          )}
-        </footer>
-      </article>
+        title={resolvedTitle}
+        description={resolvedDescription}
+        badge={badge}
+        defaultBadgeLabel={copy.badgeLabel}
+        actionLabel={resolvedActionLabel}
+        onAction={onAction}
+        href={href}
+        className={className}
+      />
     );
   }
 
   if (variant === "interactive") {
-    const Icon = icon ?? PiggyBank;
-    const Root = "a" as ElementType;
     return (
-      <Root
+      <InteractiveCard
         {...rest}
-        href={href ?? "#bai-hoc"}
-        className={cn(
-          "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg hover:bg-surface-container-low focus-visible:ring-primary flex flex-col justify-between rounded-xl border shadow-elevation-2 transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:outline-none",
-          className,
-        )}
-      >
-        <header className="gap-gutter-md flex items-center">
-          <div className="bg-primary-soft text-on-primary-soft flex size-11 shrink-0 items-center justify-center rounded-full">
-            <Icon className="size-5.5 shrink-0" aria-hidden="true" />
-          </div>
-          <div>
-            <h3 className="text-title-lg text-on-surface font-medium">
-              {resolvedTitle}
-            </h3>
-            {resolvedSubtitle != null && (
-              <p className="text-body-md text-on-surface-variant font-normal">
-                {resolvedSubtitle}
-              </p>
-            )}
-          </div>
-        </header>
-        {resolvedDescription != null && (
-          <div>
-            <p className="text-body-md text-on-surface-variant font-normal">
-              {resolvedDescription}
-            </p>
-          </div>
-        )}
-      </Root>
+        title={resolvedTitle}
+        subtitle={resolvedSubtitle}
+        description={resolvedDescription}
+        icon={icon}
+        href={href}
+        className={className}
+      />
     );
   }
 
-  // elevated | outlined — cùng bề mặt thẻ trắng, khác badge/trạng thái mặc định.
-  const isOutlined = variant === "outlined";
-  const resolvedTone = valueTone ?? (isOutlined ? "error" : "default");
-
-  const defaultBadge = isOutlined ? (
-    <span
-      className={cn(
-        STATUS_BADGE_BASE,
-        "bg-error-container text-on-error-container",
-      )}
-    >
-      <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
-      <span>Vượt ngân sách</span>
-    </span>
-  ) : (
-    <span
-      className={cn(
-        STATUS_BADGE_BASE,
-        "bg-warning-container text-on-warning-container",
-      )}
-    >
-      <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
-      <span>Sắp vượt ngân sách</span>
-    </span>
-  );
-  const resolvedBadge = badge === undefined ? defaultBadge : badge;
-
   return (
-    <article
+    <MetricCard
       {...rest}
-      className={cn(
-        "gap-gutter-md border-outline-variant bg-surface-container-lowest p-gutter-lg flex flex-col justify-between rounded-2xl border shadow-elevation-2",
-        className,
-      )}
-    >
-      <header className="gap-gutter-sm flex items-start justify-between">
-        <div>
-          <h3 className="text-title-lg text-on-surface font-medium">
-            {resolvedTitle}
-          </h3>
-          {resolvedSubtitle != null && (
-            <p className="text-body-md text-on-surface-variant font-normal">
-              {resolvedSubtitle}
-            </p>
-          )}
-        </div>
-        {resolvedBadge}
-      </header>
-      <div className="gap-gutter-xs flex flex-col">
-        <p
-          className={cn(
-            "text-headline-lg font-light tabular-nums",
-            VALUE_TONE_CLASSES[resolvedTone],
-          )}
-        >
-          {resolvedValue}
-          {resolvedValueSuffix != null && (
-            <>
-              {" "}
-              <span className="text-title-md text-on-surface-variant">
-                {resolvedValueSuffix}
-              </span>
-            </>
-          )}
-        </p>
-        {resolvedDescription != null && (
-          <p className="text-body-md text-on-surface-variant font-normal">
-            {resolvedDescription}
-          </p>
-        )}
-      </div>
-    </article>
+      isOutlined={variant === "outlined"}
+      title={resolvedTitle}
+      subtitle={resolvedSubtitle}
+      description={resolvedDescription}
+      value={resolvedValue}
+      valueSuffix={resolvedValueSuffix}
+      valueTone={valueTone}
+      badge={badge}
+      className={className}
+    />
   );
 }

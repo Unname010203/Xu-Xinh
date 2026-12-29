@@ -155,7 +155,7 @@ export function GeminiApiKeyCard({
               href="https://aistudio.google.com/app/apikey"
               target="_blank"
               rel="noreferrer"
-              className="text-label-md text-primary gap-gutter-xs inline-flex min-h-[44px] items-center font-medium hover:underline"
+              className="text-label-md text-primary gap-gutter-xs inline-flex min-h-11 items-center font-medium hover:underline"
             >
               Cách lấy khoá
               <ExternalLink className="size-3.5" aria-hidden="true" />
