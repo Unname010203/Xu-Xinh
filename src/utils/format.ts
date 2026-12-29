@@ -30,8 +30,13 @@ export function formatMonthLabel(month: string): string {
   return `${month.slice(5, 7)}/${month.slice(0, 4)}`;
 }
 
+// Ô nhập ngân sách theo mẫu chỉ hiển thị phần số, không kèm đơn vị.
+export function formatAmount(amount: number): string {
+  return VND_FORMATTER.format(amount);
+}
+
 export function formatVnd(amount: number): string {
-  return `${VND_FORMATTER.format(amount)}đ`;
+  return `${formatAmount(amount)}đ`;
 }
 
 export function formatPercent(part: number, whole: number): string {
