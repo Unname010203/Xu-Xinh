@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import { priorityLessonForTaste } from "../services/lessonService.ts";
 import { CATEGORIES, type Category } from "../utils/db.ts";
 import { LESSONS } from "./lessons.ts";
+import { LESSON_COUNT } from "./lessonCount.ts";
 
 const TASTE_TYPES = ["saving", "balanced", "relaxed"] as const;
 
 describe("LESSONS — dữ liệu bài học", () => {
   it("có ít nhất một bài học", () => {
     expect(LESSONS.length).toBeGreaterThan(0);
+    // Hằng số cho thẻ tiến độ trên sidebar phải khớp số bài thật.
+    expect(LESSON_COUNT).toBe(LESSONS.length);
   });
 
   it("id không trùng nhau", () => {
