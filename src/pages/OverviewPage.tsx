@@ -22,9 +22,9 @@ import {
   Display,
 } from "../components/ui/index.ts";
 import {
-  categoryBudgetStatus,
+  categoryStatusFromTotals,
   getBudgetStatus,
-  monthlyUsage,
+  usageFromTotals,
 } from "../services/budgetService.ts";
 import {
   forecastMonth,
@@ -58,7 +58,11 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
   const total = totalSpending(expenses, month);
   const forecast = forecastMonth(expenses, month);
 
-  const usage = budget ? monthlyUsage(expenses, budget) : null;
+  const budgetTotals = budget
+    ? sumByCategory(expenses, budget.month, "budget")
+    : null;
+  const usage =
+    budget && budgetTotals ? usageFromTotals(budgetTotals, budget) : null;
   const used = usage?.used ?? total;
   const budgetStatus = budget
     ? getBudgetStatus(used, budget.total, tasteType)
@@ -124,12 +128,19 @@ function OverviewDashboard({ month, data }: OverviewDashboardProps) {
       ).sort((a, b) => a - b)
     : [];
 
-  const warnings = budget
-    ? categoryBudgetStatus(expenses, budget, tasteType, "alerts").filter(
-        (item) =>
-          item.status.status === "warning" || item.status.status === "exceeded",
-      )
-    : [];
+  const warnings =
+    budget && budgetTotals
+      ? categoryStatusFromTotals(
+          budgetTotals,
+          budget,
+          tasteType,
+          "alerts",
+        ).filter(
+          (item) =>
+            item.status.status === "warning" ||
+            item.status.status === "exceeded",
+        )
+      : [];
 
   // Khoản chi gần đây: 5 khoản mới nhất trong tháng, ngày giảm dần rồi id
   // giảm dần (cùng quy tắc sắp xếp với expenseService.listExpenses).
