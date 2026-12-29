@@ -3,11 +3,12 @@ import { MonthlyBudgetAlert } from "../MonthlyBudgetAlert.tsx";
 import { CATEGORY_ICONS } from "../expenseMeta.tsx";
 import { Body, BudgetRow, Title } from "../ui/index.ts";
 import {
-  categoryBudgetStatus,
+  categoryStatusFromTotals,
   getBudgetStatus,
-  monthlyUsage,
   savingSuggestion,
+  usageFromTotals,
 } from "../../services/budgetService.ts";
+import { sumByCategory } from "../../services/forecastService.ts";
 import { TASTE_PROFILES } from "../../services/tasteService.ts";
 import type { Budget, Expense, SpendingType } from "../../utils/db.ts";
 import { formatMonthLabel, formatVnd } from "../../utils/format.ts";
@@ -34,7 +35,8 @@ export function BudgetOverview({
   onDelete,
 }: BudgetOverviewProps) {
   const monthLabel = formatMonthLabel(budget.month);
-  const usage = monthlyUsage(expenses, budget);
+  const totals = sumByCategory(expenses, budget.month, "budget");
+  const usage = usageFromTotals(totals, budget);
   const spentTotal = usage.used;
   const totalStatus = getBudgetStatus(spentTotal, budget.total, tasteType);
   const spentPercent =
@@ -53,9 +55,9 @@ export function BudgetOverview({
   const suggestion = savingSuggestion(budget.total, tasteType);
   const tasteLabel = TASTE_PROFILES[tasteType].label;
 
-  // categoryBudgetStatus trả đủ 11 nhóm theo CATEGORIES kèm số đã chi; nhóm
+  // categoryStatusFromTotals trả đủ 11 nhóm theo CATEGORIES kèm số đã chi; nhóm
   // chưa đặt hạn mức có limit null + trạng thái "no-budget".
-  const categoryStatuses = categoryBudgetStatus(expenses, budget, tasteType);
+  const categoryStatuses = categoryStatusFromTotals(totals, budget, tasteType);
 
   const allocatedTotal = sumCategoryLimits(budget.categoryLimits);
   const unallocated = budget.total - allocatedTotal;

@@ -1,5 +1,5 @@
 import { CircleAlert } from "lucide-react";
-import type { monthlyUsage } from "../services/budgetService.ts";
+import type { usageFromTotals } from "../services/budgetService.ts";
 import { MascotXu } from "./ui/MascotXu.tsx";
 
 const money = (value: number) => value.toLocaleString("vi-VN") + "đ";
@@ -7,7 +7,7 @@ const money = (value: number) => value.toLocaleString("vi-VN") + "đ";
 export function MonthlyBudgetAlert({
   usage,
 }: {
-  usage: ReturnType<typeof monthlyUsage> | null;
+  usage: ReturnType<typeof usageFromTotals> | null;
 }) {
   if (!usage || usage.excess <= 0) return null;
   return (

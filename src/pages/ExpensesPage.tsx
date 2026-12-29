@@ -29,8 +29,9 @@ import {
   Toast,
 } from "../components/ui/index.ts";
 import { expenseInputSchema } from "../schema/expense.ts";
-import { monthlyUsage } from "../services/budgetService.ts";
+import { usageFromTotals } from "../services/budgetService.ts";
 import { getBudget } from "../services/budgetStorage.ts";
+import { sumByCategory } from "../services/forecastService.ts";
 import {
   addExpense,
   deleteExpense,
@@ -97,7 +98,7 @@ export default function ExpensesPage() {
     const showAllMonths = monthFilter === ALL_MONTHS;
     // Tháng cụ thể vẫn đi đường listExpenses(month) như cũ; "Tất cả các tháng"
     // dùng getAllExpenses(). Alert ngân sách khi xem tất cả tính cho tháng hiện
-    // tại (monthlyUsage tự lọc theo budget.month).
+    // tại (sumByCategory tự lọc theo budget.month).
     const [expenses, budget] = await Promise.all([
       showAllMonths ? Promise.resolve(allExpenses) : listExpenses(monthFilter),
       getBudget(showAllMonths ? thisMonth : monthFilter),
@@ -105,7 +106,9 @@ export default function ExpensesPage() {
     return {
       expenses,
       months,
-      usage: budget ? monthlyUsage(expenses, budget) : null,
+      usage: budget
+        ? usageFromTotals(sumByCategory(expenses, budget.month, "budget"), budget)
+        : null,
     };
   }, [monthFilter, thisMonth]);
   const expenses = data?.expenses;
