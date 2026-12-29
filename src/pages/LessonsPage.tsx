@@ -240,7 +240,10 @@ export default function LessonsPage() {
               <button
                 type="button"
                 aria-pressed={selectedTopic === null}
-                onClick={() => setSelectedTopic(null)}
+                onClick={() => {
+                  setSelectedTopic(null);
+                  setQuery("");
+                }}
                 className={cn(
                   PILL_BASE,
                   selectedTopic === null ? PILL_SELECTED : PILL_UNSELECTED,

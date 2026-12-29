@@ -164,21 +164,18 @@ export function BudgetFormPanel({
           autoFocus
         />
 
-        <fieldset
-          disabled={submitting}
-          className="flex min-w-0 flex-col gap-3"
-        >
-          <legend className="mb-3 text-label-lg text-on-surface font-medium">
+        <fieldset disabled={submitting} className="flex min-w-0 flex-col gap-3">
+          <legend className="text-label-lg text-on-surface mb-3 font-medium">
             Cách chia ngân sách
           </legend>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3">
             {([null, "50-30-20", "jars"] as const).map((option) => (
               <button
                 type="button"
                 key={option ?? "manual"}
                 aria-pressed={method === option}
                 onClick={() => onMethodChange(option)}
-                className={`min-h-11 cursor-pointer rounded-full border px-3 py-2.5 text-label-lg font-medium transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-primary focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
+                className={`text-label-lg focus-visible:ring-primary min-h-11 cursor-pointer rounded-full border px-3 py-2.5 font-medium transition-colors duration-(--motion-state-change-duration) ease-(--motion-state-change-timing) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
                   method === option
                     ? "border-primary bg-primary-soft text-on-primary-soft shadow-elevation-1"
                     : "border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low"

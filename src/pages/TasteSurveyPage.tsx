@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { TasteOptions } from "../components/TasteOptions.tsx";
 import { TasteQuestionWizard } from "../components/survey/TasteQuestionWizard.tsx";
@@ -22,9 +22,11 @@ import type { SpendingType } from "../utils/db.ts";
 
 export default function TasteSurveyPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isRedo = searchParams.get("redo") === "1";
   const [answers, setAnswers] = useState<TasteAnswers>({});
   const [result, setResult] = useState<TasteResult | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!isRedo);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Wizard theo Stitch: màn Mở đầu -> từng câu một -> kết quả
@@ -33,8 +35,9 @@ export default function TasteSurveyPage() {
   const [choosingTaste, setChoosingTaste] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
 
-  // Đã khảo sát trước đó thì hiển thị thẳng kết quả đã lưu
+  // Đã khảo sát trước đó thì hiển thị thẳng kết quả đã lưu (trừ khi bấm làm lại từ Cài đặt)
   useEffect(() => {
+    if (isRedo) return;
     let active = true;
     (async () => {
       try {
@@ -51,7 +54,7 @@ export default function TasteSurveyPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isRedo]);
 
   const answeredCount = SURVEY_QUESTIONS.filter(
     (question) => answers[question.id] !== undefined,
@@ -81,6 +84,9 @@ export default function TasteSurveyPage() {
       const tasteResult = await saveTasteSurvey(answers);
       setResult(tasteResult);
       window.scrollTo({ top: 0 });
+      // Gỡ ?redo=1 khỏi URL: tải lại trang sau khi làm lại phải hiện kết quả
+      // vừa lưu, không quay lại màn hình đầu của luồng làm lại.
+      if (isRedo) void navigate("/survey", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Có lỗi xảy ra");
     } finally {

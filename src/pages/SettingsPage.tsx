@@ -348,7 +348,7 @@ export default function SettingsPage() {
               tasteType={tasteType}
               busy={busy}
               onChooseTaste={handleTasteChange}
-              onRedoSurvey={() => navigate("/survey")}
+              onRedoSurvey={() => navigate("/survey?redo=1")}
             />
 
             <DataBackupCard
