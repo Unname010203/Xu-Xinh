@@ -2,6 +2,12 @@ import type { ChangeEvent } from "react";
 import { Search } from "lucide-react";
 import { CATEGORIES, type Category } from "../../utils/db.ts";
 import { formatMonthLabel } from "../../utils/format.ts";
+import {
+  parseAmountBound,
+  type ExpenseSortKey,
+  type ExpenseTypeFilter,
+} from "../../services/expenseListService.ts";
+import { Button } from "../ui/index.ts";
 
 export const ALL_MONTHS = "all";
 export const ALL_CATEGORIES = "all";
@@ -9,14 +15,51 @@ export const ALL_CATEGORIES = "all";
 const SELECT_CLASSES =
   "text-body-md text-on-surface border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm focus:border-primary focus:ring-primary-soft min-h-11 w-full rounded-lg border font-normal transition-colors focus:ring-2 focus:outline-none sm:w-auto";
 
+// Ô lọc khoảng tiền dùng chung mẫu với ô tìm kiếm nhưng không có icon/pl-11.
+const AMOUNT_INPUT_CLASSES =
+  "text-body-md text-on-surface border-outline-variant bg-surface-container-lowest placeholder:text-on-surface-variant focus:border-primary focus:ring-primary-soft px-gutter-md min-h-11 w-full min-w-0 rounded-lg border py-gutter-sm font-normal transition-colors focus:ring-2 focus:outline-none";
+
+const SORT_OPTIONS: readonly {
+  value: ExpenseSortKey;
+  label: string;
+}[] = [
+  { value: "newest", label: "Mới nhất trước" },
+  { value: "oldest", label: "Cũ nhất trước" },
+  { value: "amount-desc", label: "Tiền cao → thấp" },
+  { value: "amount-asc", label: "Tiền thấp → cao" },
+  { value: "name-asc", label: "Tên A → Z" },
+  { value: "name-desc", label: "Tên Z → A" },
+];
+
+const TYPE_OPTIONS: readonly { value: ExpenseTypeFilter; label: string }[] = [
+  { value: "all", label: "Tất cả loại" },
+  { value: "fixed", label: "Cố định" },
+  { value: "flexible", label: "Linh hoạt" },
+];
+
+// Chỉ giữ chữ số, dấu chấm và dấu phẩy để gõ số tiền VN.
+function sanitizeAmountInput(raw: string): string {
+  return raw.replace(/[^\d.,]/g, "");
+}
+
 interface ExpenseFilterBarProps {
   query: string;
   monthFilter: string;
   monthOptions: readonly string[];
   categoryFilter: Category | typeof ALL_CATEGORIES;
+  sortKey: ExpenseSortKey;
+  typeFilter: ExpenseTypeFilter;
+  minAmount: string;
+  maxAmount: string;
+  hasActiveFilters: boolean;
   onQueryChange: (value: string) => void;
   onMonthChange: (event: ChangeEvent<HTMLSelectElement>) => void;
   onCategoryChange: (value: Category | typeof ALL_CATEGORIES) => void;
+  onSortChange: (value: ExpenseSortKey) => void;
+  onTypeChange: (value: ExpenseTypeFilter) => void;
+  onMinAmountChange: (value: string) => void;
+  onMaxAmountChange: (value: string) => void;
+  onResetFilters: () => void;
 }
 
 export function ExpenseFilterBar({
@@ -24,10 +67,26 @@ export function ExpenseFilterBar({
   monthFilter,
   monthOptions,
   categoryFilter,
+  sortKey,
+  typeFilter,
+  minAmount,
+  maxAmount,
+  hasActiveFilters,
   onQueryChange,
   onMonthChange,
   onCategoryChange,
+  onSortChange,
+  onTypeChange,
+  onMinAmountChange,
+  onMaxAmountChange,
+  onResetFilters,
 }: ExpenseFilterBarProps) {
+  const minInvalid =
+    minAmount.trim() !== "" && parseAmountBound(minAmount) === null;
+  const maxInvalid =
+    maxAmount.trim() !== "" && parseAmountBound(maxAmount) === null;
+  const showAmountHint = minInvalid || maxInvalid;
+
   return (
     <div className="border-outline-variant bg-surface-container-lowest p-gutter-md gap-gutter-sm shadow-elevation-2 flex flex-col rounded-2xl border sm:flex-row sm:flex-wrap sm:items-center">
       <label className="relative flex min-w-0 flex-1 items-center sm:min-w-56">
@@ -87,6 +146,86 @@ export function ExpenseFilterBar({
           ))}
         </select>
       </label>
+      <label className="flex w-full items-center sm:w-auto">
+        <span className="sr-only">Sắp xếp khoản chi</span>
+        <select
+          id="expense-sort"
+          name="expense-sort"
+          value={sortKey}
+          onChange={(event) => onSortChange(event.target.value as ExpenseSortKey)}
+          aria-label="Sắp xếp khoản chi"
+          className={SELECT_CLASSES}
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex w-full items-center sm:w-auto">
+        <span className="sr-only">Lọc theo loại khoản</span>
+        <select
+          id="expense-type"
+          name="expense-type"
+          value={typeFilter}
+          onChange={(event) =>
+            onTypeChange(event.target.value as ExpenseTypeFilter)
+          }
+          aria-label="Lọc theo loại khoản"
+          className={SELECT_CLASSES}
+        >
+          {TYPE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="gap-gutter-sm flex w-full items-center sm:w-auto">
+        <label className="flex min-w-0 flex-1 items-center sm:w-36 sm:flex-none">
+          <span className="sr-only">Số tiền tối thiểu</span>
+          <input
+            id="expense-min-amount"
+            name="expense-min-amount"
+            type="text"
+            inputMode="numeric"
+            value={minAmount}
+            onChange={(event) =>
+              onMinAmountChange(sanitizeAmountInput(event.target.value))
+            }
+            placeholder="Từ tiền (VNĐ)"
+            aria-label="Số tiền tối thiểu"
+            className={AMOUNT_INPUT_CLASSES}
+          />
+        </label>
+        <label className="flex min-w-0 flex-1 items-center sm:w-36 sm:flex-none">
+          <span className="sr-only">Số tiền tối đa</span>
+          <input
+            id="expense-max-amount"
+            name="expense-max-amount"
+            type="text"
+            inputMode="numeric"
+            value={maxAmount}
+            onChange={(event) =>
+              onMaxAmountChange(sanitizeAmountInput(event.target.value))
+            }
+            placeholder="Đến tiền (VNĐ)"
+            aria-label="Số tiền tối đa"
+            className={AMOUNT_INPUT_CLASSES}
+          />
+        </label>
+      </div>
+      {showAmountHint && (
+        <p className="text-error text-label-md basis-full">
+          Khoảng tiền chưa hợp lệ — nhập số nguyên VNĐ, ví dụ 50.000.
+        </p>
+      )}
+      {hasActiveFilters && (
+        <Button variant="secondary" onClick={onResetFilters}>
+          Xoá bộ lọc
+        </Button>
+      )}
     </div>
   );
 }

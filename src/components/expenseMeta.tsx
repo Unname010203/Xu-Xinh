@@ -1,5 +1,6 @@
 import {
   CircleCheck,
+  Clock,
   CreditCard,
   GraduationCap,
   HeartPulse,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { cn } from "./ui/index.ts";
 import type { Category, Expense } from "../utils/db.ts";
+import { todayIso } from "../utils/format.ts";
 
 export const CATEGORY_ICONS: Record<Category, LucideIcon> = {
   "Nhà ở & Tiện ích": House,
@@ -58,6 +60,17 @@ export function ExpenseBadges({
         >
           <CircleCheck className="size-3.5 shrink-0" aria-hidden="true" />
           <span>Vừa lưu</span>
+        </span>
+      )}
+      {expense.date.slice(0, 10) > todayIso() && (
+        <span
+          className={cn(
+            BADGE_BASE,
+            "bg-warning-container text-on-warning-container",
+          )}
+        >
+          <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>Tương lai</span>
         </span>
       )}
       {expense.isFixed && (

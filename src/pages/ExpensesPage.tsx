@@ -51,11 +51,22 @@ import {
   MONTH_PATTERN,
   currentMonth,
   formatDateLabel,
+  formatDayGroupLabel,
   formatVnd,
   todayIso,
 } from "../utils/format.ts";
 import { parseVndAmountInput } from "../utils/amountInput.ts";
-import { normalizeDescriptionKey } from "../utils/normalizeDescription.ts";
+import {
+  filterExpenses,
+  groupExpensesByDay,
+  isDateSort,
+  parseAmountBound,
+  sortExpenses,
+  splitFutureExpenses,
+  summarizeExpenses,
+  type ExpenseSortKey,
+  type ExpenseTypeFilter,
+} from "../services/expenseListService.ts";
 import { readTabCache, writeTabCache } from "../utils/tabCache.ts";
 
 type FormMode = { kind: "add" } | { kind: "edit"; expense: Expense };
@@ -74,6 +85,10 @@ export default function ExpensesPage() {
   const [categoryFilter, setCategoryFilter] = useState<
     Category | typeof ALL_CATEGORIES
   >(ALL_CATEGORIES);
+  const [sortKey, setSortKey] = useState<ExpenseSortKey>("newest");
+  const [typeFilter, setTypeFilter] = useState<ExpenseTypeFilter>("all");
+  const [minAmountInput, setMinAmountInput] = useState("");
+  const [maxAmountInput, setMaxAmountInput] = useState("");
 
   const [formMode, setFormMode] = useState<FormMode | null>(null);
   const [description, setDescription] = useState("");
@@ -135,25 +150,42 @@ export default function ExpensesPage() {
     return Array.from(months).sort().reverse();
   }, [data?.months, monthFilter, thisMonth]);
 
-  const normalizedQuery = normalizeDescriptionKey(query);
+  const minAmountBound = parseAmountBound(minAmountInput);
+  const maxAmountBound = parseAmountBound(maxAmountInput);
   const filteredExpenses = useMemo(() => {
     if (expenses === undefined) return [];
-    return expenses.filter((expense) => {
-      if (
-        categoryFilter !== ALL_CATEGORIES &&
-        expense.category !== categoryFilter
-      ) {
-        return false;
-      }
-      if (
-        normalizedQuery !== "" &&
-        !normalizeDescriptionKey(expense.description).includes(normalizedQuery)
-      ) {
-        return false;
-      }
-      return true;
+    const filtered = filterExpenses(expenses, {
+      query,
+      category: categoryFilter,
+      type: typeFilter,
+      minAmount: minAmountBound,
+      maxAmount: maxAmountBound,
     });
-  }, [expenses, categoryFilter, normalizedQuery]);
+    return sortExpenses(filtered, sortKey);
+  }, [
+    expenses,
+    query,
+    categoryFilter,
+    typeFilter,
+    minAmountBound,
+    maxAmountBound,
+    sortKey,
+  ]);
+
+  const hasActiveFilters =
+    query !== "" ||
+    categoryFilter !== ALL_CATEGORIES ||
+    typeFilter !== "all" ||
+    minAmountInput.trim() !== "" ||
+    maxAmountInput.trim() !== "";
+
+  const filteredSummary = summarizeExpenses(filteredExpenses);
+  const groupedByDay = isDateSort(sortKey);
+  const today = todayIso();
+  const { future, current } = groupedByDay
+    ? splitFutureExpenses(filteredExpenses, today)
+    : { future: [] as Expense[], current: [] as Expense[] };
+  const futureSummary = summarizeExpenses(future);
 
   const busy = submitting || deleting;
 
@@ -244,9 +276,32 @@ export default function ExpensesPage() {
     setJustSavedId(null);
   }
 
+  function handleSortChange(value: ExpenseSortKey) {
+    setSortKey(value);
+    setJustSavedId(null);
+  }
+
+  function handleTypeFilterChange(value: ExpenseTypeFilter) {
+    setTypeFilter(value);
+    setJustSavedId(null);
+  }
+
+  function handleMinAmountChange(value: string) {
+    setMinAmountInput(value);
+    setJustSavedId(null);
+  }
+
+  function handleMaxAmountChange(value: string) {
+    setMaxAmountInput(value);
+    setJustSavedId(null);
+  }
+
   function resetFilters() {
     setQuery("");
     setCategoryFilter(ALL_CATEGORIES);
+    setTypeFilter("all");
+    setMinAmountInput("");
+    setMaxAmountInput("");
     setJustSavedId(null);
   }
 
@@ -347,6 +402,27 @@ export default function ExpensesPage() {
 
   const isAddMode = formMode?.kind === "add";
 
+  function renderExpenseRow(expense: Expense) {
+    return (
+      <ExpenseRow
+        key={expense.id}
+        description={expense.description}
+        category={expense.category}
+        date={formatDateLabel(expense.date)}
+        amount={formatVnd(expense.amount)}
+        icon={CATEGORY_ICONS[expense.category]}
+        badges={
+          <ExpenseBadges
+            expense={expense}
+            isJustSaved={expense.id === justSavedId}
+          />
+        }
+        onEdit={() => openEditForm(expense)}
+        onDelete={() => requestDelete(expense)}
+      />
+    );
+  }
+
   return (
     <>
       <Toast kind="success" message={toastMessage} onClose={dismissToast} />
@@ -376,9 +452,19 @@ export default function ExpensesPage() {
           monthFilter={monthFilter}
           monthOptions={monthOptions}
           categoryFilter={categoryFilter}
+          sortKey={sortKey}
+          typeFilter={typeFilter}
+          minAmount={minAmountInput}
+          maxAmount={maxAmountInput}
+          hasActiveFilters={hasActiveFilters}
           onQueryChange={handleSearchChange}
           onMonthChange={handleMonthFilterChange}
           onCategoryChange={handleCategoryFilterChange}
+          onSortChange={handleSortChange}
+          onTypeChange={handleTypeFilterChange}
+          onMinAmountChange={handleMinAmountChange}
+          onMaxAmountChange={handleMaxAmountChange}
+          onResetFilters={resetFilters}
         />
 
         <MonthlyBudgetAlert usage={data?.usage ?? null} />
@@ -455,24 +541,55 @@ export default function ExpensesPage() {
             aria-label="Danh sách khoản chi"
             className="gap-gutter-sm flex flex-col"
           >
-            {filteredExpenses.map((expense) => (
-              <ExpenseRow
-                key={expense.id}
-                description={expense.description}
-                category={expense.category}
-                date={formatDateLabel(expense.date)}
-                amount={formatVnd(expense.amount)}
-                icon={CATEGORY_ICONS[expense.category]}
-                badges={
-                  <ExpenseBadges
-                    expense={expense}
-                    isJustSaved={expense.id === justSavedId}
-                  />
-                }
-                onEdit={() => openEditForm(expense)}
-                onDelete={() => requestDelete(expense)}
-              />
-            ))}
+            <p className="text-body-md text-on-surface-variant">
+              Hiển thị {filteredSummary.count} khoản • Tổng{" "}
+              {formatVnd(filteredSummary.total)}
+            </p>
+            {groupedByDay ? (
+              <>
+                {future.length > 0 && (
+                  <div className="gap-gutter-sm flex flex-col">
+                    <div className="bg-warning-container text-on-warning-container p-gutter-md gap-gutter-xs flex flex-col rounded-xl">
+                      <h3 className="text-label-lg font-medium">
+                        Ngày tương lai
+                      </h3>
+                      <p className="text-body-md">
+                        Tổng {formatVnd(futureSummary.total)} •{" "}
+                        {futureSummary.count} khoản
+                      </p>
+                    </div>
+                    {groupExpensesByDay(future).map((group) => (
+                      <div key={group.date} className="gap-gutter-sm flex flex-col">
+                        <div className="gap-gutter-sm flex items-center justify-between">
+                          <h3 className="text-label-lg text-on-surface font-medium">
+                            {formatDateLabel(group.date)}
+                          </h3>
+                          <span className="text-body-md text-on-surface-variant">
+                            {group.count} khoản • {formatVnd(group.subtotal)}
+                          </span>
+                        </div>
+                        {group.expenses.map(renderExpenseRow)}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {groupExpensesByDay(current).map((group) => (
+                  <div key={group.date} className="gap-gutter-sm flex flex-col">
+                    <div className="gap-gutter-sm flex items-center justify-between">
+                      <h3 className="text-label-lg text-on-surface font-medium">
+                        {formatDayGroupLabel(group.date, today)}
+                      </h3>
+                      <span className="text-body-md text-on-surface-variant">
+                        {group.count} khoản • {formatVnd(group.subtotal)}
+                      </span>
+                    </div>
+                    {group.expenses.map(renderExpenseRow)}
+                  </div>
+                ))}
+              </>
+            ) : (
+              filteredExpenses.map(renderExpenseRow)
+            )}
           </section>
         )}
       </section>
