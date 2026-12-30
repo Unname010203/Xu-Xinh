@@ -4,6 +4,7 @@ import {
   formatAmount,
   formatCompactVnd,
   formatDateLabel,
+  formatDayGroupLabel,
   formatMonthLabel,
   formatPercent,
   formatVnd,
@@ -37,5 +38,16 @@ describe("Hiển thị khoản chi", () => {
     expect(formatCompactVnd(0)).toBe("0");
     expect(formatCompactVnd(500_000)).toBe("500k");
     expect(formatCompactVnd(1_500_000)).toBe("1,5tr");
+  });
+
+  it("nhãn nhóm ngày: hôm nay/hôm qua ghi tương đối, ngày khác hiện ngày đầy đủ", () => {
+    const today = "2026-12-22";
+    expect(formatDayGroupLabel("2026-12-22", today)).toBe("Hôm nay • 22/12/2026");
+    expect(formatDayGroupLabel("2026-12-21", today)).toBe("Hôm qua • 21/12/2026");
+    expect(formatDayGroupLabel("2026-12-01", today)).toBe("01/12/2026");
+    // Đầu tháng: hôm qua của 01/01 là 31/12 năm trước.
+    expect(formatDayGroupLabel("2026-12-31", "2027-01-01")).toBe(
+      "Hôm qua • 31/12/2026",
+    );
   });
 });

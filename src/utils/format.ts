@@ -60,3 +60,31 @@ export function formatDateLabel(date: string): string {
   if (parts.length !== 3) return date;
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
+
+// Nhãn đầu mục theo ngày trong danh sách khoản chi: hôm nay/hôm qua ghi rõ
+// tương đối kèm ngày đầy đủ, ngày khác chỉ hiện ngày đầy đủ. `today` mặc
+// định là hôm nay theo lịch địa phương; truyền vào để kiểm thử tất định.
+export function formatDayGroupLabel(
+  date: string,
+  today: string = todayIso(),
+): string {
+  const day = date.slice(0, 10);
+  const label = formatDateLabel(day);
+  if (day === today) return `Hôm nay • ${label}`;
+
+  const [yearText, monthText, dayText] = today.split("-");
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const dayOfMonth = Number(dayText);
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(dayOfMonth)
+  ) {
+    return label;
+  }
+  const yesterday = new Date(year, month - 1, dayOfMonth - 1);
+  const yesterdayIso = `${yesterday.getFullYear()}-${pad2(yesterday.getMonth() + 1)}-${pad2(yesterday.getDate())}`;
+  if (day === yesterdayIso) return `Hôm qua • ${label}`;
+  return label;
+}
