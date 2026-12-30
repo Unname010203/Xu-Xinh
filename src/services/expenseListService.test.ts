@@ -199,6 +199,48 @@ describe("filterExpenses", () => {
     ).toEqual([]);
   });
 
+  it("lọc theo ngày cụ thể", () => {
+    expect(
+      descriptions(
+        filterExpenses(expenses, { ...NO_FILTERS, date: "2026-12-21" }),
+      ),
+    ).toEqual(["Xăng xe", "Gửi tiết kiệm"]);
+  });
+
+  it("ngày không có khoản chi -> không có kết quả", () => {
+    expect(
+      filterExpenses(expenses, { ...NO_FILTERS, date: "2026-12-25" }),
+    ).toEqual([]);
+  });
+
+  it("date null/không truyền -> giữ nguyên hành vi cũ (không lọc ngày)", () => {
+    expect(
+      filterExpenses(expenses, { ...NO_FILTERS, date: null }),
+    ).toHaveLength(4);
+    expect(filterExpenses(expenses, NO_FILTERS)).toHaveLength(4);
+  });
+
+  it("lọc ngày kết hợp với nhóm và loại khoản (và nhau)", () => {
+    expect(
+      descriptions(
+        filterExpenses(expenses, {
+          ...NO_FILTERS,
+          date: "2026-12-21",
+          type: "fixed",
+        }),
+      ),
+    ).toEqual(["Gửi tiết kiệm"]);
+    expect(
+      descriptions(
+        filterExpenses(expenses, {
+          ...NO_FILTERS,
+          date: "2026-12-21",
+          category: "Di chuyển",
+        }),
+      ),
+    ).toEqual(["Xăng xe"]);
+  });
+
   it("kết hợp nhiều tiêu chí cùng lúc (và nhau)", () => {
     expect(
       descriptions(

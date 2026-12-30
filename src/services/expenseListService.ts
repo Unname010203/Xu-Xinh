@@ -90,18 +90,25 @@ export interface ExpenseListFilters {
   /** Biên khoảng tiền bao gồm cả hai đầu; null = không chặn phía đó. */
   minAmount: number | null;
   maxAmount: number | null;
+  /**
+   * Ngày cụ thể cần xem, dạng "YYYY-MM-DD"; chỉ lấy khoản chi có phần ngày
+   * khớp đúng. Tuỳ chọn: null/không truyền = không lọc theo ngày.
+   */
+  date?: string | null;
 }
 
 export function filterExpenses(
   expenses: readonly Expense[],
   filters: ExpenseListFilters,
 ): Expense[] {
-  const { query, category, type, minAmount, maxAmount } = filters;
+  const { query, category, type, minAmount, maxAmount, date } = filters;
   if (minAmount !== null && maxAmount !== null && minAmount > maxAmount) {
     return [];
   }
+  const day = date ? date.slice(0, 10) : null;
   const queryKey = normalizeDescriptionKey(query);
   return expenses.filter((expense) => {
+    if (day !== null && expense.date.slice(0, 10) !== day) return false;
     if (category !== "all" && expense.category !== category) return false;
     if (type === "fixed" && !expense.isFixed) return false;
     if (type === "flexible" && expense.isFixed) return false;
