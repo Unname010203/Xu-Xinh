@@ -7,6 +7,7 @@ export * from "./InputField";
 export * from "./LessonCard";
 export * from "./Logo";
 export * from "./MascotXu";
+export * from "./Popover";
 export * from "./ReferenceRow";
 export * from "./categoryColors";
 export * from "./SettingsCard";
