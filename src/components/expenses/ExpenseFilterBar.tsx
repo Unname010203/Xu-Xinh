@@ -85,6 +85,8 @@ interface ExpenseFilterBarProps {
   onTypeChange: (value: ExpenseTypeFilter) => void;
   onMinAmountChange: (value: string) => void;
   onMaxAmountChange: (value: string) => void;
+  /** Rời ô nhập tiền: nơi tráo hai biên khi tối thiểu lớn hơn tối đa. */
+  onAmountRangeBlur: () => void;
   onResetFilters: () => void;
 }
 
@@ -117,16 +119,19 @@ export function ExpenseFilterBar({
   onTypeChange,
   onMinAmountChange,
   onMaxAmountChange,
+  onAmountRangeBlur,
   onResetFilters,
 }: ExpenseFilterBarProps) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
 
-  const minInvalid =
-    minAmount.trim() !== "" && parseAmountBound(minAmount) === null;
-  const maxInvalid =
-    maxAmount.trim() !== "" && parseAmountBound(maxAmount) === null;
+  const minBound = parseAmountBound(minAmount);
+  const maxBound = parseAmountBound(maxAmount);
+  const minInvalid = minAmount.trim() !== "" && minBound === null;
+  const maxInvalid = maxAmount.trim() !== "" && maxBound === null;
   const showAmountHint = minInvalid || maxInvalid;
+  const amountRangeInvalid =
+    minBound !== null && maxBound !== null && minBound > maxBound;
 
   const today = todayIso();
   const [todayYear, todayMonth, todayDay] = today.split("-").map(Number);
@@ -353,6 +358,7 @@ export function ExpenseFilterBar({
                   onChange={(event) =>
                     onMinAmountChange(sanitizeAmountInput(event.target.value))
                   }
+                  onBlur={onAmountRangeBlur}
                   placeholder="Từ tiền (VNĐ)"
                   aria-label="Số tiền tối thiểu"
                   className={AMOUNT_INPUT_CLASSES}
@@ -369,6 +375,7 @@ export function ExpenseFilterBar({
                   onChange={(event) =>
                     onMaxAmountChange(sanitizeAmountInput(event.target.value))
                   }
+                  onBlur={onAmountRangeBlur}
                   placeholder="Đến tiền (VNĐ)"
                   aria-label="Số tiền tối đa"
                   className={AMOUNT_INPUT_CLASSES}
@@ -378,6 +385,11 @@ export function ExpenseFilterBar({
             {showAmountHint && (
               <p className="text-error text-label-md">
                 Khoảng tiền chưa hợp lệ — nhập số nguyên VNĐ, ví dụ 50.000.
+              </p>
+            )}
+            {amountRangeInvalid && (
+              <p className="text-error text-label-md">
+                Số tiền tối thiểu đang lớn hơn tối đa.
               </p>
             )}
           </div>

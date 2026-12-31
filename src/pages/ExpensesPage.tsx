@@ -370,26 +370,23 @@ export default function ExpensesPage() {
     setJustSavedId(null);
   }
 
-  // Biên dưới vượt biên trên thì tráo hai ô lại cho nhau (giữ nguyên chuỗi
-  // đã nhập) thay vì lọc ra danh sách trống khó hiểu.
   function handleMinAmountChange(value: string) {
     setMinAmountInput(value);
     setJustSavedId(null);
-    const minValue = parseAmountBound(value);
-    const maxValue = parseAmountBound(maxAmountInput);
-    if (minValue !== null && maxValue !== null && minValue > maxValue) {
-      setMinAmountInput(maxAmountInput);
-      setMaxAmountInput(value);
-    }
   }
 
   function handleMaxAmountChange(value: string) {
     setMaxAmountInput(value);
     setJustSavedId(null);
+  }
+
+  // Rời ô nhập tiền (bấm xong): biên dưới vượt biên trên thì tráo hai ô lại
+  // cho nhau (giữ nguyên chuỗi đã nhập) thay vì kẹt ở danh sách trống.
+  function handleAmountRangeBlur() {
     const minValue = parseAmountBound(minAmountInput);
-    const maxValue = parseAmountBound(value);
+    const maxValue = parseAmountBound(maxAmountInput);
     if (minValue !== null && maxValue !== null && minValue > maxValue) {
-      setMinAmountInput(value);
+      setMinAmountInput(maxAmountInput);
       setMaxAmountInput(minAmountInput);
     }
   }
@@ -576,6 +573,7 @@ export default function ExpensesPage() {
           onTypeChange={handleTypeFilterChange}
           onMinAmountChange={handleMinAmountChange}
           onMaxAmountChange={handleMaxAmountChange}
+          onAmountRangeBlur={handleAmountRangeBlur}
           onResetFilters={resetFilters}
         />
 
