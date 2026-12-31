@@ -4,6 +4,7 @@ import {
   filterExpenses,
   groupExpensesByDay,
   isDateSort,
+  normalizeDateRange,
   parseAmountBound,
   sortExpenses,
   splitFutureExpenses,
@@ -377,6 +378,32 @@ describe("splitFutureExpenses", () => {
       "Hôm nay",
       "Hôm qua",
     ]);
+  });
+});
+
+describe("normalizeDateRange", () => {
+  it("đầu sau đứng trước đầu trước -> tráo lại", () => {
+    expect(normalizeDateRange("2026-12-30", "2026-12-28")).toEqual([
+      "2026-12-28",
+      "2026-12-30",
+    ]);
+  });
+
+  it("khoảng đúng thứ tự hoặc bằng nhau -> giữ nguyên", () => {
+    expect(normalizeDateRange("2026-12-28", "2026-12-30")).toEqual([
+      "2026-12-28",
+      "2026-12-30",
+    ]);
+    expect(normalizeDateRange("2026-12-30", "2026-12-30")).toEqual([
+      "2026-12-30",
+      "2026-12-30",
+    ]);
+  });
+
+  it("chỉ một đầu hoặc trống -> giữ nguyên", () => {
+    expect(normalizeDateRange("2026-12-30", "")).toEqual(["2026-12-30", ""]);
+    expect(normalizeDateRange("", "2026-12-30")).toEqual(["", "2026-12-30"]);
+    expect(normalizeDateRange("", "")).toEqual(["", ""]);
   });
 });
 

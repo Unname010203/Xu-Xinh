@@ -135,6 +135,17 @@ export function filterExpenses(
   });
 }
 
+// Chuẩn hoá khoảng khi nhập ngược: cả hai đầu đều có và đầu sau đứng trước
+// đầu trước thì tráo lại, để giao diện không bao giờ ở trạng thái khoảng
+// rỗng do người dùng nhập nhầm thứ tự hai ô. filterExpenses vẫn tự chặn
+// khoảng ngược như lưới chắn cuối.
+export function normalizeDateRange(
+  from: string,
+  to: string,
+): [string, string] {
+  return from !== "" && to !== "" && from > to ? [to, from] : [from, to];
+}
+
 // Chuyển ô nhập khoảng tiền thành biên lọc: chỉ nhận số nguyên không âm theo
 // định dạng VN ("50.000", "50.000,00"); rỗng/không hợp lệ -> null (không chặn).
 export function parseAmountBound(raw: string): number | null {

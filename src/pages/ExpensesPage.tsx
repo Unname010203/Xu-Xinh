@@ -61,6 +61,7 @@ import {
   filterExpenses,
   groupExpensesByDay,
   isDateSort,
+  normalizeDateRange,
   parseAmountBound,
   sortExpenses,
   splitFutureExpenses,
@@ -294,8 +295,10 @@ export default function ExpensesPage() {
   // nhảy sang tháng đó; khoảng qua nhiều tháng hoặc chỉ một đầu thì về
   // "Tất cả các tháng" vì danh sách chỉ nạp dữ liệu theo tháng đang chọn.
   function applyDateRange(from: string, to: string) {
-    const nextFrom = /^\d{4}-\d{2}-\d{2}$/.test(from) ? from : "";
-    const nextTo = /^\d{4}-\d{2}-\d{2}$/.test(to) ? to : "";
+    const validFrom = /^\d{4}-\d{2}-\d{2}$/.test(from) ? from : "";
+    const validTo = /^\d{4}-\d{2}-\d{2}$/.test(to) ? to : "";
+    // Nhập ngược đầu-cuối thì tự tráo lại thay vì lọc ra danh sách trống.
+    const [nextFrom, nextTo] = normalizeDateRange(validFrom, validTo);
     setDateFrom(nextFrom);
     setDateTo(nextTo);
     setJustSavedId(null);
@@ -346,14 +349,28 @@ export default function ExpensesPage() {
     setJustSavedId(null);
   }
 
+  // Biên dưới vượt biên trên thì tráo hai ô lại cho nhau (giữ nguyên chuỗi
+  // đã nhập) thay vì lọc ra danh sách trống khó hiểu.
   function handleMinAmountChange(value: string) {
     setMinAmountInput(value);
     setJustSavedId(null);
+    const minValue = parseAmountBound(value);
+    const maxValue = parseAmountBound(maxAmountInput);
+    if (minValue !== null && maxValue !== null && minValue > maxValue) {
+      setMinAmountInput(maxAmountInput);
+      setMaxAmountInput(value);
+    }
   }
 
   function handleMaxAmountChange(value: string) {
     setMaxAmountInput(value);
     setJustSavedId(null);
+    const minValue = parseAmountBound(minAmountInput);
+    const maxValue = parseAmountBound(value);
+    if (minValue !== null && maxValue !== null && minValue > maxValue) {
+      setMinAmountInput(value);
+      setMaxAmountInput(minAmountInput);
+    }
   }
 
   function resetFilters() {
