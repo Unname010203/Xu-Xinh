@@ -1,7 +1,7 @@
 import type { ChangeEvent } from "react";
 import { Search } from "lucide-react";
 import { CATEGORIES, type Category } from "../../utils/db.ts";
-import { formatMonthLabel } from "../../utils/format.ts";
+import { formatMonthLabel, pad2, todayIso } from "../../utils/format.ts";
 import {
   parseAmountBound,
   type ExpenseSortKey,
@@ -45,6 +45,7 @@ function sanitizeAmountInput(raw: string): string {
 interface ExpenseFilterBarProps {
   query: string;
   monthFilter: string;
+  dayFilter: string;
   monthOptions: readonly string[];
   categoryFilter: Category | typeof ALL_CATEGORIES;
   sortKey: ExpenseSortKey;
@@ -54,6 +55,7 @@ interface ExpenseFilterBarProps {
   hasActiveFilters: boolean;
   onQueryChange: (value: string) => void;
   onMonthChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+  onDayChange: (value: string) => void;
   onCategoryChange: (value: Category | typeof ALL_CATEGORIES) => void;
   onSortChange: (value: ExpenseSortKey) => void;
   onTypeChange: (value: ExpenseTypeFilter) => void;
@@ -65,6 +67,7 @@ interface ExpenseFilterBarProps {
 export function ExpenseFilterBar({
   query,
   monthFilter,
+  dayFilter,
   monthOptions,
   categoryFilter,
   sortKey,
@@ -74,6 +77,7 @@ export function ExpenseFilterBar({
   hasActiveFilters,
   onQueryChange,
   onMonthChange,
+  onDayChange,
   onCategoryChange,
   onSortChange,
   onTypeChange,
@@ -86,6 +90,21 @@ export function ExpenseFilterBar({
   const maxInvalid =
     maxAmount.trim() !== "" && parseAmountBound(maxAmount) === null;
   const showAmountHint = minInvalid || maxInvalid;
+
+  const today = todayIso();
+  const [todayYear, todayMonth, todayDay] = today.split("-").map(Number);
+  const yesterdayDate = new Date(todayYear, todayMonth - 1, todayDay - 1);
+  const yesterday = `${yesterdayDate.getFullYear()}-${pad2(yesterdayDate.getMonth() + 1)}-${pad2(yesterdayDate.getDate())}`;
+  const dayChips = [
+    { label: "Hôm nay", value: today },
+    { label: "Hôm qua", value: yesterday },
+  ];
+  const dayChipClasses = (active: boolean) =>
+    `text-label-lg min-h-11 cursor-pointer rounded-full border px-3 font-medium transition-colors focus-visible:ring-primary focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
+      active
+        ? "border-primary bg-primary-soft text-on-primary-soft shadow-elevation-1"
+        : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+    }`;
 
   return (
     <div className="border-outline-variant bg-surface-container-lowest p-gutter-md gap-gutter-sm shadow-elevation-2 flex flex-col rounded-2xl border sm:flex-row sm:flex-wrap sm:items-center">
@@ -124,6 +143,34 @@ export function ExpenseFilterBar({
           ))}
         </select>
       </label>
+      <label className="flex w-full items-center sm:w-auto">
+        <span className="sr-only">Xem chi tiêu ngày</span>
+        <input
+          id="expense-day-filter"
+          name="expense-day-filter"
+          type="date"
+          value={dayFilter}
+          aria-label="Xem chi tiêu ngày"
+          onChange={(event) => onDayChange(event.target.value)}
+          className={`${AMOUNT_INPUT_CLASSES} tabular-nums`}
+        />
+      </label>
+      <div className="gap-gutter-sm flex flex-wrap items-center">
+        {dayChips.map((chip) => {
+          const active = dayFilter === chip.value;
+          return (
+            <button
+              key={chip.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onDayChange(active ? "" : chip.value)}
+              className={dayChipClasses(active)}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
       <label className="flex w-full items-center sm:w-auto">
         <span className="sr-only">Lọc theo nhóm</span>
         <select

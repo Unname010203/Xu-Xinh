@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useSearchParams } from "react-router";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { LoadingScreen } from "../components/LoadingScreen.tsx";
 import { MonthlyBudgetAlert } from "../components/MonthlyBudgetAlert.tsx";
 import { DeleteExpenseDialog } from "../components/expenses/DeleteExpenseDialog.tsx";
@@ -29,6 +29,7 @@ import {
   Button,
   Display,
   ExpenseRow,
+  IconButton,
   Toast,
 } from "../components/ui/index.ts";
 import { expenseInputSchema } from "../schema/expense.ts";
@@ -89,6 +90,8 @@ export default function ExpensesPage() {
   const [typeFilter, setTypeFilter] = useState<ExpenseTypeFilter>("all");
   const [minAmountInput, setMinAmountInput] = useState("");
   const [maxAmountInput, setMaxAmountInput] = useState("");
+  // "" = không lọc theo ngày; ngược lại là ngày YYYY-MM-DD cần xem.
+  const [dayFilter, setDayFilter] = useState("");
 
   const [formMode, setFormMode] = useState<FormMode | null>(null);
   const [description, setDescription] = useState("");
@@ -160,6 +163,7 @@ export default function ExpensesPage() {
       type: typeFilter,
       minAmount: minAmountBound,
       maxAmount: maxAmountBound,
+      date: dayFilter === "" ? null : dayFilter,
     });
     return sortExpenses(filtered, sortKey);
   }, [
@@ -169,6 +173,7 @@ export default function ExpensesPage() {
     typeFilter,
     minAmountBound,
     maxAmountBound,
+    dayFilter,
     sortKey,
   ]);
 
@@ -177,10 +182,14 @@ export default function ExpensesPage() {
     categoryFilter !== ALL_CATEGORIES ||
     typeFilter !== "all" ||
     minAmountInput.trim() !== "" ||
-    maxAmountInput.trim() !== "";
+    maxAmountInput.trim() !== "" ||
+    dayFilter !== "";
 
   const filteredSummary = summarizeExpenses(filteredExpenses);
-  const groupedByDay = isDateSort(sortKey);
+  const isDayFilterActive = dayFilter !== "";
+  // Đang lọc một ngày cụ thể thì hiện phẳng dưới thẻ tổng quan ngày, không
+  // nhóm ngày và không tách mục Ngày tương lai chồng chéo.
+  const groupedByDay = isDateSort(sortKey) && !isDayFilterActive;
   const today = todayIso();
   const { future, current } = groupedByDay
     ? splitFutureExpenses(filteredExpenses, today)
@@ -262,7 +271,26 @@ export default function ExpensesPage() {
     // Chỉ nhận "Tất cả các tháng" hoặc tháng đúng dạng YYYY-MM.
     if (value !== ALL_MONTHS && !MONTH_PATTERN.test(value)) return;
     setMonthFilter(value);
+    // Đổi tháng bằng tay thì bỏ lọc ngày để hai bộ lọc không lệch nhau.
+    setDayFilter("");
     setDeleteTarget(null);
+    setJustSavedId(null);
+  }
+
+  // Chọn ngày cụ thể: đồng bộ bộ lọc tháng sang tháng của ngày đó vì danh
+  // sách chỉ nạp dữ liệu theo tháng đang chọn.
+  function handleDayChange(value: string) {
+    if (value !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+    setDayFilter(value);
+    if (value !== "") {
+      setMonthFilter(value.slice(0, 7));
+      setDeleteTarget(null);
+    }
+    setJustSavedId(null);
+  }
+
+  function clearDayFilter() {
+    setDayFilter("");
     setJustSavedId(null);
   }
 
@@ -302,6 +330,7 @@ export default function ExpensesPage() {
     setTypeFilter("all");
     setMinAmountInput("");
     setMaxAmountInput("");
+    setDayFilter("");
     setJustSavedId(null);
   }
 
@@ -348,6 +377,8 @@ export default function ExpensesPage() {
         setToastMessage("Đã lưu khoản chi");
         setJustSavedId(saved.id);
         setMonthFilter(saved.date.slice(0, 7));
+        // Bỏ lọc ngày để khoản vừa lưu (có thể khác ngày đang lọc) hiện ra.
+        setDayFilter("");
         closeForm();
       } else {
         const original = formMode.expense;
@@ -365,6 +396,8 @@ export default function ExpensesPage() {
         );
         setJustSavedId(null);
         setMonthFilter(saved.date.slice(0, 7));
+        // Bỏ lọc ngày để khoản vừa lưu (có thể khác ngày đang lọc) hiện ra.
+        setDayFilter("");
         closeForm();
       }
     } catch (err) {
@@ -450,6 +483,7 @@ export default function ExpensesPage() {
         <ExpenseFilterBar
           query={query}
           monthFilter={monthFilter}
+          dayFilter={dayFilter}
           monthOptions={monthOptions}
           categoryFilter={categoryFilter}
           sortKey={sortKey}
@@ -459,6 +493,7 @@ export default function ExpensesPage() {
           hasActiveFilters={hasActiveFilters}
           onQueryChange={handleSearchChange}
           onMonthChange={handleMonthFilterChange}
+          onDayChange={handleDayChange}
           onCategoryChange={handleCategoryFilterChange}
           onSortChange={handleSortChange}
           onTypeChange={handleTypeFilterChange}
@@ -526,6 +561,17 @@ export default function ExpensesPage() {
               </Button>
             }
           />
+        ) : isDayFilterActive && filteredExpenses.length === 0 ? (
+          // ExpenseEmptyState đã gồm MascotXu sẵn bên trong.
+          <ExpenseEmptyState
+            title={`Ngày ${formatDateLabel(dayFilter)} chưa có khoản chi`}
+            description="Chưa ghi khoản chi nào trong ngày này. Thêm khoản chi mới cho ngày này hoặc xem lại cả tháng."
+            action={
+              <Button variant="secondary" onClick={clearDayFilter}>
+                Xem cả tháng
+              </Button>
+            }
+          />
         ) : filteredExpenses.length === 0 ? (
           <ExpenseEmptyState
             title="Không tìm thấy khoản chi phù hợp"
@@ -541,10 +587,30 @@ export default function ExpensesPage() {
             aria-label="Danh sách khoản chi"
             className="gap-gutter-sm flex flex-col"
           >
-            <p className="text-body-md text-on-surface-variant">
-              Hiển thị {filteredSummary.count} khoản • Tổng{" "}
-              {formatVnd(filteredSummary.total)}
-            </p>
+            {!isDayFilterActive && (
+              <p className="text-body-md text-on-surface-variant">
+                Hiển thị {filteredSummary.count} khoản • Tổng{" "}
+                {formatVnd(filteredSummary.total)}
+              </p>
+            )}
+            {isDayFilterActive && (
+              <div className="border-outline-variant bg-surface-container-lowest p-gutter-md gap-gutter-sm shadow-elevation-2 flex items-center justify-between rounded-xl border">
+                <div className="flex flex-col">
+                  <h3 className="text-label-lg text-on-surface font-medium">
+                    Chi tiêu ngày {formatDateLabel(dayFilter)}
+                  </h3>
+                  <p className="text-body-md text-on-surface-variant">
+                    {filteredSummary.count} khoản • Tổng{" "}
+                    {formatVnd(filteredSummary.total)}
+                  </p>
+                </div>
+                <IconButton
+                  icon={X}
+                  label="Bỏ lọc ngày"
+                  onClick={clearDayFilter}
+                />
+              </div>
+            )}
             {groupedByDay ? (
               <>
                 {future.length > 0 && (
