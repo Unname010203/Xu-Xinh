@@ -199,42 +199,90 @@ describe("filterExpenses", () => {
     ).toEqual([]);
   });
 
-  it("lọc theo ngày cụ thể", () => {
+  it("khoảng một ngày (từ = đến) chỉ lấy khoản của ngày đó", () => {
     expect(
       descriptions(
-        filterExpenses(expenses, { ...NO_FILTERS, date: "2026-12-21" }),
+        filterExpenses(expenses, {
+          ...NO_FILTERS,
+          dateFrom: "2026-12-21",
+          dateTo: "2026-12-21",
+        }),
       ),
     ).toEqual(["Xăng xe", "Gửi tiết kiệm"]);
   });
 
-  it("ngày không có khoản chi -> không có kết quả", () => {
+  it("khoảng ngày bao gồm cả hai đầu", () => {
     expect(
-      filterExpenses(expenses, { ...NO_FILTERS, date: "2026-12-25" }),
+      descriptions(
+        filterExpenses(expenses, {
+          ...NO_FILTERS,
+          dateFrom: "2026-12-20",
+          dateTo: "2026-12-21",
+        }),
+      ),
+    ).toEqual(["Cơm trưa", "Xăng xe", "Gửi tiết kiệm"]);
+  });
+
+  it("chỉ một đầu: từ ngày đó về sau / đến ngày đó về trước", () => {
+    expect(
+      descriptions(
+        filterExpenses(expenses, { ...NO_FILTERS, dateFrom: "2026-12-21" }),
+      ),
+    ).toEqual(["Xăng xe", "Gửi tiết kiệm"]);
+    expect(
+      descriptions(
+        filterExpenses(expenses, { ...NO_FILTERS, dateTo: "2026-12-20" }),
+      ),
+    ).toEqual(["Cơm trưa", "Tiền trọ"]);
+  });
+
+  it("khoảng ngày không có khoản chi -> không có kết quả", () => {
+    expect(
+      filterExpenses(expenses, {
+        ...NO_FILTERS,
+        dateFrom: "2026-12-25",
+        dateTo: "2026-12-25",
+      }),
     ).toEqual([]);
   });
 
-  it("date null/không truyền -> giữ nguyên hành vi cũ (không lọc ngày)", () => {
+  it("đầu sau trước đầu trước -> không có kết quả", () => {
     expect(
-      filterExpenses(expenses, { ...NO_FILTERS, date: null }),
+      filterExpenses(expenses, {
+        ...NO_FILTERS,
+        dateFrom: "2026-12-21",
+        dateTo: "2026-12-20",
+      }),
+    ).toEqual([]);
+  });
+
+  it("dateFrom/dateTo null hoặc không truyền -> không lọc theo ngày", () => {
+    expect(
+      filterExpenses(expenses, {
+        ...NO_FILTERS,
+        dateFrom: null,
+        dateTo: null,
+      }),
     ).toHaveLength(4);
     expect(filterExpenses(expenses, NO_FILTERS)).toHaveLength(4);
   });
 
-  it("lọc ngày kết hợp với nhóm và loại khoản (và nhau)", () => {
+  it("lọc khoảng ngày kết hợp với nhóm và loại khoản (và nhau)", () => {
     expect(
       descriptions(
         filterExpenses(expenses, {
           ...NO_FILTERS,
-          date: "2026-12-21",
+          dateFrom: "2026-12-01",
+          dateTo: "2026-12-31",
           type: "fixed",
         }),
       ),
-    ).toEqual(["Gửi tiết kiệm"]);
+    ).toEqual(["Tiền trọ", "Gửi tiết kiệm"]);
     expect(
       descriptions(
         filterExpenses(expenses, {
           ...NO_FILTERS,
-          date: "2026-12-21",
+          dateFrom: "2026-12-21",
           category: "Di chuyển",
         }),
       ),

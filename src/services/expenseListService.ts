@@ -91,24 +91,32 @@ export interface ExpenseListFilters {
   minAmount: number | null;
   maxAmount: number | null;
   /**
-   * Ngày cụ thể cần xem, dạng "YYYY-MM-DD"; chỉ lấy khoản chi có phần ngày
-   * khớp đúng. Tuỳ chọn: null/không truyền = không lọc theo ngày.
+   * Khoảng ngày cần xem, dạng "YYYY-MM-DD"; chỉ lấy khoản chi có phần ngày
+   * từ dateFrom đến dateTo (gồm cả hai đầu). Đầu nào null/không truyền =
+   * không chặn phía đó; cả hai đều có mà dateFrom > dateTo thì rỗng.
+   * Xem đúng một ngày là đặt dateFrom = dateTo = ngày đó.
    */
-  date?: string | null;
+  dateFrom?: string | null;
+  dateTo?: string | null;
 }
 
 export function filterExpenses(
   expenses: readonly Expense[],
   filters: ExpenseListFilters,
 ): Expense[] {
-  const { query, category, type, minAmount, maxAmount, date } = filters;
+  const { query, category, type, minAmount, maxAmount, dateFrom, dateTo } =
+    filters;
   if (minAmount !== null && maxAmount !== null && minAmount > maxAmount) {
     return [];
   }
-  const day = date ? date.slice(0, 10) : null;
+  const fromDay = dateFrom ? dateFrom.slice(0, 10) : null;
+  const toDay = dateTo ? dateTo.slice(0, 10) : null;
+  if (fromDay !== null && toDay !== null && fromDay > toDay) return [];
   const queryKey = normalizeDescriptionKey(query);
   return expenses.filter((expense) => {
-    if (day !== null && expense.date.slice(0, 10) !== day) return false;
+    const expenseDay = expense.date.slice(0, 10);
+    if (fromDay !== null && expenseDay < fromDay) return false;
+    if (toDay !== null && expenseDay > toDay) return false;
     if (category !== "all" && expense.category !== category) return false;
     if (type === "fixed" && !expense.isFixed) return false;
     if (type === "flexible" && expense.isFixed) return false;
