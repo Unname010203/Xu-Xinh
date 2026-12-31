@@ -221,6 +221,7 @@ export function ExpenseFilterBar({
           </button>
         </PopoverTrigger>
         <PopoverContent aria-label="Bộ lọc khoản chi" align="start">
+          <div className="flex min-h-0 flex-1 flex-col gap-gutter-md overflow-y-auto p-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <h3 className={SECTION_LABEL_CLASSES}>Khoảng ngày</h3>
             <div className="gap-gutter-sm mt-1 flex flex-wrap">
@@ -374,7 +375,9 @@ export function ExpenseFilterBar({
             )}
           </div>
 
-          <div className="gap-gutter-sm flex items-center justify-between">
+          </div>
+
+          <div className="border-outline-variant bg-surface-container-lowest gap-gutter-sm flex shrink-0 items-center justify-between border-t px-gutter-md py-gutter-sm">
             {hasActiveFilters ? (
               <Button variant="secondary" onClick={onResetFilters}>
                 Xoá bộ lọc
@@ -413,9 +416,13 @@ export function ExpenseFilterBar({
         <PopoverContent
           aria-label="Sắp xếp khoản chi"
           align="end"
-          className="w-[min(92vw,280px)] p-gutter-sm"
+          className="w-[min(92vw,280px)]"
         >
-          <div className="flex flex-col" role="group" aria-label="Sắp xếp khoản chi">
+          <div
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto p-gutter-sm"
+            role="group"
+            aria-label="Sắp xếp khoản chi"
+          >
             {SORT_OPTIONS.map((option) => {
               const active = option.value === sortKey;
               return (
