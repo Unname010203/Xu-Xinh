@@ -2,6 +2,7 @@ import { useRef, type ReactNode, type SubmitEvent } from "react";
 import { X } from "lucide-react";
 import { Button, IconButton, InputField, Title, Toggle } from "../ui/index.ts";
 import { CATEGORIES, type Category } from "../../utils/db.ts";
+import { sanitizeVndAmountInput } from "../../utils/amountInput.ts";
 import { useModalFocusTrap } from "../useModalFocusTrap.ts";
 
 const SELECT_CLASSES =
@@ -143,16 +144,11 @@ export function ExpenseFormPanel({
             inputMode="numeric"
             value={amount}
             onChange={(event) => {
-              // Giữ dấu phân cách để "50.000,00" không bị nhân 100 lần, và chỉ
-              // giữ dấu trừ ở đầu chuỗi để số âm không tự đổi thành số dương
-              // mà báo lỗi ở schema khi lưu.
-              const value = event.target.value;
-              const digits = value.replace(/[^\d.,]/g, "");
-              onAmountChange(
-                value.trimStart().startsWith("-") ? `-${digits}` : digits,
-              );
+              // Giữ phân cách + hậu tố k/tr để parse đúng, và dấu trừ đầu
+              // chuỗi để số âm báo lỗi ở schema thay vì tự thành số dương.
+              onAmountChange(sanitizeVndAmountInput(event.target.value));
             }}
-            placeholder="Ví dụ: 35000"
+            placeholder="Ví dụ: 35k hoặc 35000"
             hint={null}
             error={fieldErrors.amount ?? null}
             disabled={submitting}

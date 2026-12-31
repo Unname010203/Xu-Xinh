@@ -13,6 +13,7 @@ import {
   type ExpenseSortKey,
   type ExpenseTypeFilter,
 } from "../../services/expenseListService.ts";
+import { sanitizeVndAmountInput } from "../../utils/amountInput.ts";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "../ui/index.ts";
 import { cn } from "../ui/cn.ts";
 
@@ -49,9 +50,10 @@ const TYPE_OPTIONS: readonly { value: ExpenseTypeFilter; label: string }[] = [
   { value: "flexible", label: "Linh hoạt" },
 ];
 
-// Chỉ giữ chữ số, dấu chấm và dấu phẩy để gõ số tiền VN.
+// Dùng chung bộ lọc ký tự với form nhập tiền: giữ cả hậu tố k/tr để biên
+// khoảng tiền cũng gõ tắt được ("500k" = 500.000), chữ lạ để parser báo lỗi.
 function sanitizeAmountInput(raw: string): string {
-  return raw.replace(/[^\d.,]/g, "");
+  return sanitizeVndAmountInput(raw);
 }
 
 function isoOf(date: Date): string {
