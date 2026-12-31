@@ -78,6 +78,8 @@ interface ExpenseFilterBarProps {
   onDateFromChange: (value: string) => void;
   onDateToChange: (value: string) => void;
   onDateRangeChange: (from: string, to: string) => void;
+  /** Rời ô ngày: nơi chuẩn hoá khoảng khi nhập ngược đầu-cuối. */
+  onDateRangeBlur: () => void;
   onCategoryChange: (value: Category | typeof ALL_CATEGORIES) => void;
   onSortChange: (value: ExpenseSortKey) => void;
   onTypeChange: (value: ExpenseTypeFilter) => void;
@@ -109,6 +111,7 @@ export function ExpenseFilterBar({
   onDateFromChange,
   onDateToChange,
   onDateRangeChange,
+  onDateRangeBlur,
   onCategoryChange,
   onSortChange,
   onTypeChange,
@@ -257,6 +260,7 @@ export function ExpenseFilterBar({
                   value={dateFrom}
                   aria-label="Từ ngày"
                   onChange={(event) => onDateFromChange(event.target.value)}
+                  onBlur={onDateRangeBlur}
                   className={`${AMOUNT_INPUT_CLASSES} tabular-nums`}
                 />
               </label>
@@ -271,6 +275,7 @@ export function ExpenseFilterBar({
                   value={dateTo}
                   aria-label="Đến ngày"
                   onChange={(event) => onDateToChange(event.target.value)}
+                  onBlur={onDateRangeBlur}
                   className={`${AMOUNT_INPUT_CLASSES} tabular-nums`}
                 />
               </label>

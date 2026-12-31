@@ -291,36 +291,57 @@ export default function ExpensesPage() {
     setJustSavedId(null);
   }
 
-  // Áp khoảng ngày và đồng bộ bộ lọc tháng: khoảng gọn trong một tháng thì
-  // nhảy sang tháng đó; khoảng qua nhiều tháng hoặc chỉ một đầu thì về
-  // "Tất cả các tháng" vì danh sách chỉ nạp dữ liệu theo tháng đang chọn.
-  function applyDateRange(from: string, to: string) {
-    const validFrom = /^\d{4}-\d{2}-\d{2}$/.test(from) ? from : "";
-    const validTo = /^\d{4}-\d{2}-\d{2}$/.test(to) ? to : "";
-    // Nhập ngược đầu-cuối thì tự tráo lại thay vì lọc ra danh sách trống.
-    const [nextFrom, nextTo] = normalizeDateRange(validFrom, validTo);
-    setDateFrom(nextFrom);
-    setDateTo(nextTo);
-    setJustSavedId(null);
-    if (!nextFrom && !nextTo) return;
+  function validDateInput(value: string): string {
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
+  }
+
+  // Đồng bộ bộ lọc tháng theo khoảng ngày: gọn trong một tháng thì nhảy sang
+  // tháng đó; qua nhiều tháng hoặc chỉ một đầu thì về "Tất cả các tháng" vì
+  // danh sách chỉ nạp dữ liệu theo tháng đang chọn. Kết quả như nhau dù
+  // khoảng đang ngược thứ tự hay đã tráo.
+  function syncMonthForRange(from: string, to: string) {
+    if (!from && !to) return;
     setDeleteTarget(null);
-    if (
-      nextFrom !== "" &&
-      nextTo !== "" &&
-      nextFrom.slice(0, 7) === nextTo.slice(0, 7)
-    ) {
-      setMonthFilter(nextFrom.slice(0, 7));
+    if (from !== "" && to !== "" && from.slice(0, 7) === to.slice(0, 7)) {
+      setMonthFilter(from.slice(0, 7));
     } else {
       setMonthFilter(ALL_MONTHS);
     }
   }
 
+  // Áp trọn khoảng ngày (preset): chuẩn hoá thứ tự ngay rồi đồng bộ tháng.
+  function applyDateRange(from: string, to: string) {
+    const [nextFrom, nextTo] = normalizeDateRange(
+      validDateInput(from),
+      validDateInput(to),
+    );
+    setDateFrom(nextFrom);
+    setDateTo(nextTo);
+    setJustSavedId(null);
+    syncMonthForRange(nextFrom, nextTo);
+  }
+
+  // Gõ/chọn từng đầu: giữ nguyên giá trị đang nhập dù tạm ngược thứ tự, chỉ
+  // đồng bộ tháng; việc tráo đầu-cuối chờ tới khi rời ô (handleDateRangeBlur).
   function handleDateFromChange(value: string) {
-    applyDateRange(value, dateTo);
+    const nextFrom = validDateInput(value);
+    setDateFrom(nextFrom);
+    setJustSavedId(null);
+    syncMonthForRange(nextFrom, dateTo);
   }
 
   function handleDateToChange(value: string) {
-    applyDateRange(dateFrom, value);
+    const nextTo = validDateInput(value);
+    setDateTo(nextTo);
+    setJustSavedId(null);
+    syncMonthForRange(dateFrom, nextTo);
+  }
+
+  // Rời ô ngày (bấm xong): nếu đầu-cuối đang ngược thì tráo lại tại đây.
+  function handleDateRangeBlur() {
+    const [nextFrom, nextTo] = normalizeDateRange(dateFrom, dateTo);
+    if (nextFrom !== dateFrom) setDateFrom(nextFrom);
+    if (nextTo !== dateTo) setDateTo(nextTo);
   }
 
   function clearDateRange() {
@@ -549,6 +570,7 @@ export default function ExpensesPage() {
           onDateFromChange={handleDateFromChange}
           onDateToChange={handleDateToChange}
           onDateRangeChange={applyDateRange}
+          onDateRangeBlur={handleDateRangeBlur}
           onCategoryChange={handleCategoryFilterChange}
           onSortChange={handleSortChange}
           onTypeChange={handleTypeFilterChange}
