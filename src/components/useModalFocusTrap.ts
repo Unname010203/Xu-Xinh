@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -41,15 +41,26 @@ export function useModalFocusTrap(
   dialogRef: RefObject<HTMLElement | null>,
   { busy = false, onDismiss }: ModalFocusTrapOptions,
 ): void {
+  // Chụp phần tử đang focus ngay lần render đầu (trước khi autoFocus/remount
+  // của con chuyển focus vào trong modal) để khi đóng trả focus đúng nút đã
+  // mở modal; chụp trong useEffect sẽ bắt trúng phần tử bên trong modal.
+  const [previouslyFocused] = useState<HTMLElement | null>(() =>
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null,
+  );
+
   useEffect(() => {
-    const previouslyFocused =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    const dialogEl = dialogRef.current;
     return () => {
-      previouslyFocused?.focus();
+      if (
+        previouslyFocused?.isConnected &&
+        !dialogEl?.contains(previouslyFocused)
+      ) {
+        previouslyFocused.focus();
+      }
     };
-  }, []);
+  }, [previouslyFocused, dialogRef]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {

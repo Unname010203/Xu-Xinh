@@ -84,8 +84,17 @@ export function InputField({
   const resolvedType = type ?? (variant === "icon" ? "search" : "text");
   const resolvedInputMode =
     inputMode ?? (variant === "amount" ? "numeric" : undefined);
-  const resolvedPlaceholder =
-    placeholder ?? DEFAULT_PLACEHOLDER[variant] ?? undefined;
+  // Ô ngày/giờ do trình duyệt tự hiển thị định dạng, không áp placeholder
+  // mặc định của variant (vd variant text là gợi ý mô tả) vào thuộc tính.
+  const isDateLikeType =
+    resolvedType === "date" ||
+    resolvedType === "month" ||
+    resolvedType === "week" ||
+    resolvedType === "time" ||
+    resolvedType === "datetime-local";
+  const resolvedPlaceholder = isDateLikeType
+    ? placeholder
+    : (placeholder ?? DEFAULT_PLACEHOLDER[variant] ?? undefined);
 
   const describedBy =
     ariaDescribedBy ??

@@ -10,11 +10,7 @@ import {
 } from "recharts";
 import { Body, ChartTooltip, Label, cn } from "../ui/index.ts";
 import { formatCompactVnd, formatVnd } from "../../utils/format.ts";
-import {
-  CARD_BASE,
-  type CumulativePoint,
-  useCountUp,
-} from "./overviewHelpers.ts";
+import { CARD_BASE, type CumulativePoint } from "./overviewHelpers.ts";
 
 interface ForecastTooltipPayloadEntry {
   name?: string | number;
@@ -73,7 +69,8 @@ export function ForecastCard({
   cumulativeData,
   cumulativeTicks,
 }: ForecastCardProps) {
-  const animatedForecast = useCountUp(forecastedTotal);
+  // Hiện thẳng số dự báo cuối, không đếm tăng để khớp với dòng
+  // "Cố định • Linh hoạt" tĩnh ngay bên dưới.
   const hasCumulativeChart = cumulativeData.length > 0;
 
   return (
@@ -93,7 +90,7 @@ export function ForecastCard({
             Dự báo cả tháng
           </Label>
           <p className="text-display-lg-mobile sm:text-display-lg text-on-surface font-bold tabular-nums">
-            {formatVnd(animatedForecast)}
+            {formatVnd(forecastedTotal)}
           </p>
         </div>
         <span

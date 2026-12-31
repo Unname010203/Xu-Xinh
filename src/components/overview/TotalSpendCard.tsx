@@ -3,7 +3,7 @@ import { ArrowRight, Wallet } from "lucide-react";
 import { cn } from "../ui/index.ts";
 import { formatVnd } from "../../utils/format.ts";
 import type { Budget } from "../../utils/db.ts";
-import { ON_GRADIENT_PILL, useCountUp } from "./overviewHelpers.ts";
+import { ON_GRADIENT_PILL } from "./overviewHelpers.ts";
 
 interface TotalSpendCardProps {
   used: number;
@@ -27,7 +27,8 @@ export function TotalSpendCard({
   thresholdPercent,
 }: TotalSpendCardProps) {
   const navigate = useNavigate();
-  const animatedUsed = useCountUp(used);
+  // Không đếm tăng số tiền: giá trị hiện ngay số cuối để khớp tức thì với
+  // cảnh báo ngân sách và các con số tĩnh khác trên trang.
 
   return (
     <article
@@ -54,19 +55,7 @@ export function TotalSpendCard({
               : "Tổng chi tháng này"}
           </h2>
           <p className="text-display-lg-mobile sm:text-display-lg font-bold tracking-tight tabular-nums">
-            {/* Giữ sẵn bề rộng theo số cuối để phần đếm tăng không đẩy
-                cụm ngân sách bên cạnh sang ngang trong lúc chạy. */}
-            <span className="inline-grid">
-              <span
-                className="invisible col-start-1 row-start-1"
-                aria-hidden="true"
-              >
-                {formatVnd(used)}
-              </span>
-              <span className="col-start-1 row-start-1">
-                {formatVnd(animatedUsed)}
-              </span>
-            </span>
+            {formatVnd(used)}
             {budget ? (
               <span className="text-title-lg block font-medium opacity-80 sm:ml-2 sm:inline">
                 {" "}
@@ -100,10 +89,10 @@ export function TotalSpendCard({
               <div
                 className="bg-on-primary/25 h-3 w-full overflow-hidden rounded-full"
                 role="progressbar"
-                aria-valuenow={clampedPercent}
+                aria-valuenow={displayPercent ?? clampedPercent}
                 aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`Tiến độ chi tiêu ${clampedPercent}%`}
+                aria-valuemax={Math.max(100, displayPercent ?? 100)}
+                aria-label={`Tiến độ chi tiêu ${displayPercent ?? clampedPercent}%`}
               >
                 <div
                   className="bg-on-primary h-full rounded-full"

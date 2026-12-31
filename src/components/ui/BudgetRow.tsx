@@ -210,9 +210,9 @@ export function BudgetRow({
       <div
         className="bg-surface-container-low h-2.5 w-full overflow-hidden rounded-full"
         role="progressbar"
-        aria-valuenow={clampedPercent}
+        aria-valuenow={resolvedPercent ?? 0}
         aria-valuemin={0}
-        aria-valuemax={100}
+        aria-valuemax={Math.max(100, resolvedPercent ?? 100)}
         aria-label={progressLabel}
       >
         <div
